@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNCMESH — Nodes Help</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Barlow:wght@300;400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg0:    #0b0713;
+  --bg1:    #110d1f;
+  --bg2:    #160f28;
+  --bg3:    #1e1230;
+  --pink:   #ff0080;
+  --pink2:  #ff4db3;
+  --violet: #b060ff;
+  --violet2:#7c3aed;
+  --white:  #ffffff;
+  --off:    #c8b8e0;
+  --muted:  #7a6a90;
+  --dim:    #3d2d55;
+  --dim2:   #2a1d40;
+  --border: rgba(255,255,255,0.06);
+  --mono:   'Share Tech Mono', monospace;
+  --cond:   'Barlow Condensed', sans-serif;
+  --body:   'Barlow', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg0);
+  color: var(--white);
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1;
+  display: flex;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Subtle grid */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Pink right bar */
+body::after {
+  content: '';
+  position: fixed;
+  right: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--pink);
+  box-shadow: 0 0 16px rgba(255,0,128,0.4);
+  z-index: 999;
+}
+
+/* ── SIDEBAR ── */
+aside {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+  background: var(--bg1);
+}
+
+aside::-webkit-scrollbar { width: 0; }
+
+.aside-top {
+  padding: 24px 20px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.back-link {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  margin-bottom: 14px;
+  transition: color 0.15s;
+  text-decoration: none;
+}
+
+.back-link:hover { color: var(--off); }
+
+.aside-logo {
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.aside-section {
+  font-family: var(--cond);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--white);
+  line-height: 1;
+}
+
+.aside-section span { color: var(--pink); }
+
+nav { padding: 12px 0; flex: 1; }
+
+.nav-group-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 10px 20px 4px;
+  display: block;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  position: relative;
+  text-decoration: none;
+}
+
+.nav-link::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--pink);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.nav-link:hover { color: var(--off); background: rgba(255,255,255,0.02); }
+.nav-link.active { color: var(--white); background: rgba(255,0,128,0.06); }
+.nav-link.active::before { opacity: 1; }
+
+.nav-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--dim);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.nav-link.active .nav-dot { background: var(--pink); box-shadow: 0 0 6px var(--pink); }
+
+.aside-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--dim);
+}
+
+/* ── MAIN ── */
+main {
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+  z-index: 1;
+  padding-right: 12px;
+}
+
+main::-webkit-scrollbar { width: 3px; }
+main::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+/* ── CONTENT ── */
+.content { max-width: 860px; padding: 48px 48px 80px; }
+
+/* ── SECTIONS ── */
+.help-section { margin-bottom: 68px; }
+
+.section-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--pink);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-eyebrow::before { content: ''; width: 18px; height: 1px; background: var(--pink); }
+
+.section-title {
+  font-family: var(--cond);
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.section-sub {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--muted);
+  margin-bottom: 28px;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+/* ── INTRO HERO ── */
+.intro-hero {
+  margin-bottom: 56px;
+  padding-bottom: 40px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.ghost-label {
+  position: absolute;
+  right: -10px; top: -10px;
+  font-family: var(--cond);
+  font-weight: 900;
+  font-size: 120px;
+  color: rgba(109,31,168,0.08);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.intro-title {
+  font-family: var(--cond);
+  font-size: clamp(48px, 7vw, 80px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 0.95;
+  color: var(--white);
+  margin-bottom: 16px;
+}
+
+.intro-title span { color: var(--pink); }
+
+.intro-desc {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--off);
+  line-height: 1.75;
+  max-width: 600px;
+  margin-bottom: 28px;
+}
+
+.intro-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border: 1px solid;
+  border-radius: 2px;
+}
+
+.pill-owner { color: var(--pink); border-color: rgba(255,0,128,0.3); background: rgba(255,0,128,0.06); }
+.pill-trusted { color: var(--violet); border-color: rgba(176,96,255,0.3); background: rgba(176,96,255,0.06); }
+.pill-unknown { color: var(--muted); border-color: var(--dim); background: transparent; }
+
+/* ── TRUST CARDS ── */
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin-bottom: 20px;
+}
+
+.trust-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.trust-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.trust-card.owner::before { background: linear-gradient(90deg, var(--pink), transparent); }
+.trust-card.trusted::before { background: linear-gradient(90deg, var(--violet), transparent); }
+.trust-card.unknown::before { background: linear-gradient(90deg, var(--dim), transparent); }
+
+.trust-card:hover { border-color: rgba(255,255,255,0.1); }
+
+.trust-type-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.trust-type-label.owner { color: var(--pink); }
+.trust-type-label.trusted { color: var(--violet); }
+.trust-type-label.unknown { color: var(--muted); }
+
+.trust-card-title {
+  font-family: var(--cond);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 10px;
+}
+
+.trust-card-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  font-weight: 300;
+  margin-bottom: 14px;
+}
+
+.trust-how {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.trust-method {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--off);
+  line-height: 1.6;
+}
+
+.trust-method .cmd { color: var(--pink); }
+
+.trust-perms {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.perm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.perm-check { color: #50ff90; }
+.perm-cross { color: rgba(255,68,68,0.6); }
+.perm-dot { color: var(--violet); }
+
+/* ── COMPARISON TABLE ── */
+.compare-table { width: 100%; border-collapse: collapse; }
+
+.compare-table thead th {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+}
+
+.compare-table thead th:first-child { color: var(--dim); }
+.compare-table thead th.col-owner { color: var(--pink); }
+.compare-table thead th.col-trusted { color: var(--violet); }
+.compare-table thead th.col-unknown { color: var(--dim); }
+
+.compare-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.12s;
+}
+
+.compare-table tbody tr:last-child { border-bottom: none; }
+.compare-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+.compare-table td {
+  padding: 12px 16px;
+  vertical-align: middle;
+}
+
+.compare-table td:first-child {
+  font-size: 12px;
+  color: var(--off);
+  font-weight: 500;
+}
+
+.compare-table td.center { text-align: center; }
+
+.check { color: #50ff90; font-size: 14px; }
+.cross { color: rgba(255,68,68,0.5); font-size: 14px; }
+.partial { color: #ffcc00; font-size: 11px; font-family: var(--mono); }
+
+/* ── COLLAB EXPLAINER ── */
+.collab-flow {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.collab-flow-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.flow-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--violet);
+  box-shadow: 0 0 8px var(--violet);
+}
+
+.collab-flow-title {
+  font-family: var(--cond);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--off);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+
+.step:last-child { border-bottom: none; }
+
+.step-num-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 0;
+  position: relative;
+}
+
+.step-num-col::after {
+  content: '';
+  position: absolute;
+  top: 42px; bottom: -1px;
+  width: 1px;
+  background: linear-gradient(to bottom, rgba(176,96,255,0.3), transparent);
+}
+
+.step:last-child .step-num-col::after { display: none; }
+
+.step-circle {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(176,96,255,0.4);
+  background: rgba(176,96,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--violet);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.step-content { padding: 16px 20px 16px 0; }
+
+.step-title {
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 5px;
+}
+
+.step-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+.step-cmd {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--bg0);
+  border: 1px solid var(--dim);
+  padding: 6px 12px;
+  display: inline-block;
+  color: var(--off);
+}
+
+.step-cmd .cmd-name { color: var(--pink); }
+.step-cmd .cmd-arg { color: var(--violet); }
+
+/* ── CALLOUT ── */
+.callout {
+  border-left: 2px solid var(--pink);
+  background: rgba(255,0,128,0.05);
+  padding: 14px 18px;
+  margin: 20px 0;
+  font-size: 12px;
+  color: var(--off);
+  line-height: 1.7;
+}
+
+.callout strong { color: var(--pink); font-weight: 500; }
+
+.callout-violet {
+  border-left-color: var(--violet);
+  background: rgba(176,96,255,0.05);
+}
+
+.callout-violet strong { color: var(--violet); }
+
+/* ── DISCOVERY EXPLAINER ── */
+.discovery-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+
+.discovery-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  padding: 24px;
+  position: relative;
+}
+
+.disc-icon {
+  font-family: var(--mono);
+  font-size: 28px;
+  color: var(--dim);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.disc-title {
+  font-family: var(--cond);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+
+.disc-subtitle {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.disc-subtitle.lan { color: var(--pink); }
+.disc-subtitle.relay { color: var(--violet); }
+
+.disc-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  font-weight: 300;
+  margin-bottom: 14px;
+}
+
+.disc-detail {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--dim);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.disc-detail-row { display: flex; gap: 8px; }
+.disc-detail-key { color: var(--muted); width: 80px; flex-shrink: 0; }
+.disc-detail-val { color: var(--off); }
+
+/* ── ANNOUNCE PACKET ── */
+.packet-box {
+  background: var(--bg0);
+  border: 1px solid var(--dim);
+  padding: 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.9;
+  margin-top: 14px;
+}
+
+.packet-key { color: var(--muted); }
+.packet-val { color: var(--off); }
+.packet-val.pink { color: var(--pink); }
+.packet-val.violet { color: var(--violet); }
+.packet-comment { color: var(--dim); font-size: 9px; }
+
+/* ── FAQ ACCORDION ── */
+.faq-list { display: flex; flex-direction: column; gap: 2px; }
+
+.faq-item {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.faq-item.open { border-color: rgba(176,96,255,0.25); }
+
+.faq-trigger {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.faq-trigger:hover { background: rgba(255,255,255,0.02); }
+
+.faq-q {
+  flex: 1;
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--off);
+  text-transform: uppercase;
+}
+
+.faq-item.open .faq-q { color: var(--white); }
+
+.faq-arrow {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  transition: transform 0.25s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.faq-item.open .faq-arrow { transform: rotate(90deg); color: var(--violet); }
+
+.faq-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+
+.faq-item.open .faq-body { max-height: 400px; }
+
+.faq-answer {
+  padding: 0 20px 20px 20px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.75;
+  font-weight: 300;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 0;
+}
+
+.faq-answer strong { color: var(--off); font-weight: 500; }
+.faq-answer code {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--pink);
+  background: rgba(255,0,128,0.06);
+  border: 1px solid rgba(255,0,128,0.15);
+  padding: 1px 6px;
+}
+
+/* ── CLI REF ── */
+.cli-block {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.cli-block-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.cli-line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.12s;
+}
+
+.cli-line:last-child { border-bottom: none; }
+.cli-line:hover { background: rgba(255,255,255,0.02); }
+
+.cli-cmd { font-family: var(--mono); font-size: 11px; color: var(--white); flex-shrink: 0; }
+.cli-cmd .cn { color: var(--pink); }
+.cli-cmd .ca { color: var(--violet); }
+.cli-cmd .cf { color: var(--off); opacity: 0.7; }
+.cli-comment { font-size: 11px; color: var(--dim); font-family: var(--body); font-weight: 300; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; }
+  50% { opacity:0.4; }
+}
+
+.intro-hero { animation: fadeInUp 0.5s ease 0.05s both; }
+.help-section { animation: fadeInUp 0.4s ease both; }
+.help-section:nth-child(2) { animation-delay: 0.1s; }
+.help-section:nth-child(3) { animation-delay: 0.15s; }
+.help-section:nth-child(4) { animation-delay: 0.2s; }
+.help-section:nth-child(5) { animation-delay: 0.25s; }
+.help-section:nth-child(6) { animation-delay: 0.3s; }
+
+/* Progress bar */
+.scroll-progress {
+  position: fixed;
+  left: 220px; top: 0;
+  height: 2px;
+  background: var(--pink);
+  box-shadow: 0 0 6px var(--pink);
+  z-index: 99;
+  transition: width 0.1s;
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-progress" id="progress"></div>
+
+<!-- SIDEBAR -->
+<aside>
+  <div class="aside-top">
+    <a class="back-link" href="#">← Dashboard</a>
+    <div class="aside-logo">Syncmesh</div>
+    <div class="aside-section">Nodes<span>.</span></div>
+  </div>
+
+  <nav>
+    <span class="nav-group-label">On this page</span>
+    <a class="nav-link active" href="#what-is-a-node" onclick="setActive(this)">
+      <span class="nav-dot"></span> What is a Node
+    </a>
+    <a class="nav-link" href="#trust-levels" onclick="setActive(this)">
+      <span class="nav-dot"></span> Trust Levels
+    </a>
+    <a class="nav-link" href="#trust-compare" onclick="setActive(this)">
+      <span class="nav-dot"></span> Permissions
+    </a>
+    <a class="nav-link" href="#collab-nodes" onclick="setActive(this)">
+      <span class="nav-dot"></span> Collab Nodes
+    </a>
+    <a class="nav-link" href="#discovery" onclick="setActive(this)">
+      <span class="nav-dot"></span> Discovery
+    </a>
+    <a class="nav-link" href="#faq" onclick="setActive(this)">
+      <span class="nav-dot"></span> FAQ
+    </a>
+    <a class="nav-link" href="#cli" onclick="setActive(this)">
+      <span class="nav-dot"></span> CLI Reference
+    </a>
+  </nav>
+
+  <div class="aside-footer">
+    v0.1.0 · Nodes Guide
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+<div class="content">
+
+  <!-- ═══ INTRO ═══ -->
+  <div class="intro-hero" id="what-is-a-node">
+    <div class="ghost-label">N</div>
+    <div class="section-eyebrow">Nodes — Help</div>
+    <h1 class="intro-title">Every machine<br>is a <span>node.</span></h1>
+    <p class="intro-desc">
+      In SyncMesh there are no upload servers and no central storage. Each machine running SyncMesh is simultaneously a server — accepting connections from peers — and a client — connecting outward to trusted peers. The files stay on your machines. The sync happens directly between them.
+    </p>
+    <div class="intro-pills">
+      <span class="pill pill-owner">Owner nodes</span>
+      <span class="pill pill-trusted">Trusted nodes</span>
+      <span class="pill pill-unknown">Unknown nodes</span>
+    </div>
+  </div>
+
+  <!-- ═══ WHAT IS A NODE ═══ -->
+  <div class="help-section">
+    <p style="font-size:14px;color:var(--off);line-height:1.8;font-weight:300;margin-bottom:20px;">
+      When you run <code style="font-family:var(--mono);font-size:12px;color:var(--pink);background:rgba(255,0,128,0.06);border:1px solid rgba(255,0,128,0.15);padding:1px 6px">syncmesh init</code> on a machine, that machine gets a permanent <strong style="color:var(--white)">identity</strong>: a UUID node ID, an Ed25519 keypair, and your owner passphrase hash. These three things define the node and never change unless you re-initialize.
+    </p>
+    <p style="font-size:14px;color:var(--off);line-height:1.8;font-weight:300;margin-bottom:20px;">
+      Every node you own — your laptop, desktop, home server, travel machine — runs the same init with the <strong style="color:var(--white)">same owner passphrase</strong>. That shared hash is what tells them they belong to the same owner. They auto-trust, auto-connect, and share everything with each other by default.
+    </p>
+    <p style="font-size:14px;color:var(--off);line-height:1.8;font-weight:300;">
+      A <strong style="color:var(--white)">collab node</strong> — like <code style="font-family:var(--mono);font-size:12px;color:var(--violet);background:rgba(176,96,255,0.06);border:1px solid rgba(176,96,255,0.15);padding:1px 6px">collab-node</code> in the demo — is a node belonging to someone else. Different owner passphrase, different owner hash. It can connect and authenticate, but it gets access only to the specific shares you point at it, nothing more.
+    </p>
+  </div>
+
+  <!-- ═══ TRUST LEVELS ═══ -->
+  <div class="help-section" id="trust-levels">
+    <div class="section-eyebrow">01 — Trust</div>
+    <div class="section-title">Trust Levels</div>
+    <p class="section-sub">Three levels determine what any connected node can see and receive.</p>
+
+    <div class="trust-grid">
+
+      <div class="trust-card owner">
+        <div class="trust-type-label owner">Owner</div>
+        <div class="trust-card-title">Auto-Trust</div>
+        <div class="trust-card-desc">
+          Any node initialized with your owner passphrase. These are your machines. They recognize each other the moment they connect — no manual approval needed. Full access to all shares automatically.
+        </div>
+        <div class="trust-how">How established</div>
+        <div class="trust-method">Same <code style="font-family:var(--mono);font-size:9px;color:var(--pink)">ownerKeyHash</code> on both nodes. Set once at <code style="font-family:var(--mono);font-size:9px;color:var(--pink)">syncmesh init</code>.</div>
+        <div class="trust-perms">
+          <div class="perm-row"><span class="perm-check">✓</span> Access all shares</div>
+          <div class="perm-row"><span class="perm-check">✓</span> Auto-connect on discovery</div>
+          <div class="perm-row"><span class="perm-check">✓</span> Push and pull files</div>
+          <div class="perm-row"><span class="perm-check">✓</span> No manual approval</div>
+        </div>
+      </div>
+
+      <div class="trust-card trusted">
+        <div class="trust-type-label trusted">Trusted</div>
+        <div class="trust-card-title">Collab Node</div>
+        <div class="trust-card-desc">
+          A node belonging to someone else — a collaborator, a client, a friend. They run their own SyncMesh with their own passphrase. You manually approve them and explicitly choose which shares they can access.
+        </div>
+        <div class="trust-how">How established</div>
+        <div class="trust-method"><span class="cmd">syncmesh trust &lt;node&gt;</span><br>Then add them as a share target explicitly.</div>
+        <div class="trust-perms">
+          <div class="perm-row"><span class="perm-dot">◆</span> Only targeted shares</div>
+          <div class="perm-row"><span class="perm-dot">◆</span> Manual approval required</div>
+          <div class="perm-row"><span class="perm-check">✓</span> Pull from their shares</div>
+          <div class="perm-row"><span class="perm-check">✓</span> Authenticated handshake</div>
+        </div>
+      </div>
+
+      <div class="trust-card unknown">
+        <div class="trust-type-label unknown">Unknown</div>
+        <div class="trust-card-title">No Access</div>
+        <div class="trust-card-desc">
+          A node that has appeared on your network or via the relay but hasn't been trusted yet. The handshake may succeed — proving they hold a valid keypair — but every share request comes back empty.
+        </div>
+        <div class="trust-how">How established</div>
+        <div class="trust-method">Automatic. Any newly discovered node starts here until you act on it.</div>
+        <div class="trust-perms">
+          <div class="perm-row"><span class="perm-cross">✗</span> No share access</div>
+          <div class="perm-row"><span class="perm-cross">✗</span> No file transfer</div>
+          <div class="perm-row"><span class="perm-check">✓</span> Can authenticate</div>
+          <div class="perm-row"><span class="perm-check">✓</span> Visible in node list</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="callout">
+      <strong>The owner passphrase never leaves your machine.</strong> Only its SHA-256 hash is stored in the database and sent to the relay. When two nodes compare owner hashes and they match, they know they belong to the same person — without either side revealing the actual passphrase.
+    </div>
+  </div>
+
+  <!-- ═══ PERMISSIONS TABLE ═══ -->
+  <div class="help-section" id="trust-compare">
+    <div class="section-eyebrow">02 — Permissions</div>
+    <div class="section-title">What Each Level Can Do</div>
+    <p class="section-sub">A precise breakdown of access by trust level.</p>
+
+    <div style="background:var(--bg1);border:1px solid var(--border);overflow:hidden;">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width:40%">Capability</th>
+            <th class="col-owner center">Owner</th>
+            <th class="col-trusted center">Trusted</th>
+            <th class="col-unknown center">Unknown</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Connect and authenticate</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Auto-connect without approval</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="cross">✗</span></td>
+            <td class="center"><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Access all shares</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="cross">✗</span></td>
+            <td class="center"><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Access explicitly targeted shares</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Receive file chunks</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Request manifests</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Visible in Nodes list</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="check">✓</span></td>
+          </tr>
+          <tr>
+            <td>Push files to this node</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="partial">targeted only</span></td>
+            <td class="center"><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Watch mode auto-sync</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="partial">targeted shares</span></td>
+            <td class="center"><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Registered via relay</td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="check">✓</span></td>
+            <td class="center"><span class="check">✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ COLLAB NODES ═══ -->
+  <div class="help-section" id="collab-nodes">
+    <div class="section-eyebrow">03 — Collab Nodes</div>
+    <div class="section-title">Working With<br>Collab Nodes</div>
+    <p class="section-sub">Step-by-step: how to add an external collaborator to your mesh.</p>
+
+    <div class="callout callout-violet">
+      <strong>What is collab-node?</strong> In the demo, <code>collab-node</code> is a machine belonging to someone else — a teammate, a client, another developer. It has its own owner passphrase and its own identity. It found your node via the relay server. It's authenticated but not yet trusted, and can only see the shares you explicitly point at it.
+    </div>
+
+    <div class="collab-flow" style="margin-top:20px;">
+      <div class="collab-flow-header">
+        <div class="flow-dot"></div>
+        <div class="collab-flow-title">Adding a Collab Node</div>
+      </div>
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num-col">
+            <div class="step-circle">1</div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">They initialize their node</div>
+            <div class="step-desc">Your collaborator runs SyncMesh on their machine with their own passphrase. Their node gets its own identity — a different node ID, a different owner hash, their own keypair. They are not your owner network. They are a separate entity.</div>
+            <div class="step-cmd"><span class="cmd-name">syncmesh</span> init &nbsp;<span style="color:var(--dim);font-size:9px;">// on their machine</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num-col">
+            <div class="step-circle">2</div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">Both nodes register with the relay</div>
+            <div class="step-desc">When both daemons start, they POST to <code style="font-family:var(--mono);font-size:10px;color:var(--violet)">syncmesh.rastacamp.com/register</code> with their node ID, public key, and IP. The relay stores this temporarily. Neither node can see the other's owner hash — the relay returns it only in hashed form and never exposes it in lookup responses.</div>
+            <div class="step-cmd"><span class="cmd-name">syncmesh</span> start &nbsp;<span style="color:var(--dim);font-size:9px;">// triggers relay registration automatically</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num-col">
+            <div class="step-circle">3</div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">Their node appears as Unknown</div>
+            <div class="step-desc">Once both daemons are running, they may discover each other — via LAN broadcast if you're on the same network, or the relay will surface them when either side queries by node ID. They appear in your <strong style="color:var(--white)">Nodes</strong> list with status <span style="font-family:var(--mono);font-size:10px;color:var(--muted)">Unknown</span>. No data is shared yet. The handshake can happen but share requests return empty.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num-col">
+            <div class="step-circle">4</div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">You trust them manually</div>
+            <div class="step-desc">You decide to work with them. In the Nodes page, click <strong style="color:var(--white)">Trust</strong> on their row — or run the CLI command. This flips their trust flag in your local database. Trusting is one-directional: they must also trust you on their end if they want to share files back.</div>
+            <div class="step-cmd"><span class="cmd-name">syncmesh</span> trust <span class="cmd-arg">collab-node</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num-col">
+            <div class="step-circle">5</div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">Explicitly target them on a share</div>
+            <div class="step-desc">Trusting a collab node alone doesn't give them access to anything. You must explicitly add them as a target on the specific share you want to give them. Go to <strong style="color:var(--white)">Shares</strong>, select a share, and add their node ID as a target. They can now pull that share — and only that share — via manifest request and file transfer.</div>
+            <div class="step-cmd"><span class="cmd-name">syncmesh</span> share <span class="cmd-arg">~/projects/collab-work</span> <span style="color:var(--off);opacity:0.7">--target collab-node</span></div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num-col">
+            <div class="step-circle">6</div>
+          </div>
+          <div class="step-content">
+            <div class="step-title">Sync happens directly, peer to peer</div>
+            <div class="step-desc">Once targeted, the next sync cycle sends them a manifest of that share's files. They diff it against what they have in <code style="font-family:var(--mono);font-size:10px;color:var(--violet)">~/syncs/your-node-name/</code>, request only the changed files, and receive them in 64KB chunks directly over the WebSocket connection. The relay was only ever used for discovery — the files travel directly between machines.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="callout callout-violet" style="margin-top:16px;">
+      <strong>Important:</strong> Trust is not symmetric. If you trust collab-node, they can receive your targeted shares. But they also need to trust you and target a share on their end before you can receive anything from them. Both sides must explicitly configure what they share with the other.
+    </div>
+  </div>
+
+  <!-- ═══ DISCOVERY ═══ -->
+  <div class="help-section" id="discovery">
+    <div class="section-eyebrow">04 — Discovery</div>
+    <div class="section-title">How Nodes Find<br>Each Other</div>
+    <p class="section-sub">Two parallel systems — LAN broadcast for local networks, relay for the internet.</p>
+
+    <div class="discovery-grid">
+
+      <div class="discovery-card">
+        <span class="disc-icon">◉</span>
+        <div class="disc-title">LAN Discovery</div>
+        <div class="disc-subtitle lan">UDP Broadcast · Port 7699</div>
+        <div class="disc-desc">
+          On startup and every 15 seconds, your daemon broadcasts a UDP packet to <code style="font-family:var(--mono);font-size:10px;color:var(--pink)">255.255.255.255:7699</code>. Every SyncMesh daemon listening on the same local network receives it. No router configuration, no mDNS setup — pure UDP broadcast.
+        </div>
+        <div class="disc-detail">
+          <div class="disc-detail-row"><span class="disc-detail-key">Protocol</span><span class="disc-detail-val">UDP broadcast</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Port</span><span class="disc-detail-val">7699</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Interval</span><span class="disc-detail-val">Every 15 seconds</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Range</span><span class="disc-detail-val">Same subnet only</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Config needed</span><span class="disc-detail-val" style="color:#50ff90">None</span></div>
+        </div>
+
+        <div class="packet-box">
+          <div><span class="packet-key">type: </span><span class="packet-val pink">"SYNCMESH_ANNOUNCE"</span></div>
+          <div><span class="packet-key">nodeId: </span><span class="packet-val">"a4f2c9d1-..."</span></div>
+          <div><span class="packet-key">name: </span><span class="packet-val">"leerie-mbp"</span></div>
+          <div><span class="packet-key">ownerKeyHash: </span><span class="packet-val">"8f3ac9..."</span> <span class="packet-comment">// SHA-256, not plaintext</span></div>
+          <div><span class="packet-key">publicKey: </span><span class="packet-val">"base64..."</span></div>
+          <div><span class="packet-key">port: </span><span class="packet-val violet">7702</span></div>
+          <div><span class="packet-key">ts: </span><span class="packet-val">1745612400000</span> <span class="packet-comment">// replay protection</span></div>
+        </div>
+      </div>
+
+      <div class="discovery-card">
+        <span class="disc-icon">⬡</span>
+        <div class="disc-title">Relay Discovery</div>
+        <div class="disc-subtitle relay">HTTPS Registry · syncmesh.rastacamp.com</div>
+        <div class="disc-desc">
+          For nodes on different networks — a laptop at a café, a cloud server, a collaborator's machine — the relay acts as a directory. Nodes register on startup and heartbeat every 2 minutes. Entries expire after 5 minutes of silence.
+        </div>
+        <div class="disc-detail">
+          <div class="disc-detail-row"><span class="disc-detail-key">Protocol</span><span class="disc-detail-val">HTTPS / JSON</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Host</span><span class="disc-detail-val">syncmesh.rastacamp.com</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Register</span><span class="disc-detail-val">POST /register</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Lookup</span><span class="disc-detail-val">GET /nodes?owner=X</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Heartbeat</span><span class="disc-detail-val">Every 2 minutes</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">TTL</span><span class="disc-detail-val">5 minutes</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Data stored</span><span class="disc-detail-val">IP, pubkey, hash</span></div>
+          <div class="disc-detail-row"><span class="disc-detail-key">Files stored</span><span class="disc-detail-val" style="color:#ff4444">Never</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="callout" style="margin-top: 16px;">
+      <strong>What does a collab node see on the relay?</strong> They can query <code>GET /node/:id</code> with your node ID to get your current IP and public key. They cannot query by owner hash to find your other machines — that endpoint only returns nodes matching the caller's own owner hash. Your owner group stays private.
+    </div>
+
+    <div style="margin-top: 16px; background: var(--bg1); border: 1px solid var(--border); padding: 20px;">
+      <div style="font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 14px;">What happens after discovery</div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; text-align: center;">
+        <div style="padding: 14px 10px; border-right: 1px solid var(--border);">
+          <div style="font-family: var(--cond); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pink); margin-bottom: 6px;">Discovered</div>
+          <div style="font-size: 11px; color: var(--muted); line-height: 1.5;">Node added to local DB. Trust = Unknown.</div>
+        </div>
+        <div style="padding: 14px 10px; border-right: 1px solid var(--border);">
+          <div style="font-family: var(--cond); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--violet); margin-bottom: 6px;">Handshake</div>
+          <div style="font-size: 11px; color: var(--muted); line-height: 1.5;">Ed25519 challenge-response. Identity verified.</div>
+        </div>
+        <div style="padding: 14px 10px; border-right: 1px solid var(--border);">
+          <div style="font-family: var(--cond); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--violet); margin-bottom: 6px;">Trust Check</div>
+          <div style="font-size: 11px; color: var(--muted); line-height: 1.5;">Owner hash match = auto-trust. Else awaits manual approval.</div>
+        </div>
+        <div style="padding: 14px 10px;">
+          <div style="font-family: var(--cond); font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #50ff90; margin-bottom: 6px;">Sync</div>
+          <div style="font-size: 11px; color: var(--muted); line-height: 1.5;">Manifest exchange. File transfer begins.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ FAQ ═══ -->
+  <div class="help-section" id="faq">
+    <div class="section-eyebrow">05 — FAQ</div>
+    <div class="section-title">Common Questions</div>
+
+    <div class="faq-list">
+
+      <div class="faq-item">
+        <button class="faq-trigger" onclick="toggleFaq(this)">
+          <span class="faq-q">Can a collab node see my other machines?</span>
+          <span class="faq-arrow">›</span>
+        </button>
+        <div class="faq-body">
+          <div class="faq-answer">
+            <strong>No.</strong> A trusted collab node can only see and access the specific shares you've targeted at them. They cannot discover your other owner nodes, cannot query the relay for your owner group (the relay only returns nodes matching the caller's own owner hash), and cannot request manifests or files from shares that don't list them as a target. Your owner mesh is invisible to them.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-trigger" onclick="toggleFaq(this)">
+          <span class="faq-q">Does file data go through the relay?</span>
+          <span class="faq-arrow">›</span>
+        </button>
+        <div class="faq-body">
+          <div class="faq-answer">
+            <strong>Never.</strong> The relay at <code>syncmesh.rastacamp.com</code> is a pure directory service. It stores node IDs, IP addresses, and public keys — nothing else. Once two nodes have each other's IP from the relay, the sync connection is a direct WebSocket between them. Files travel machine to machine, not through any relay.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-trigger" onclick="toggleFaq(this)">
+          <span class="faq-q">What if a collab node tries to access a share they're not targeted on?</span>
+          <span class="faq-arrow">›</span>
+        </button>
+        <div class="faq-body">
+          <div class="faq-answer">
+            They'll receive an empty response. When a peer sends a <code>MANIFEST_REQUEST</code> for a share, the peer server checks whether that node ID is listed in <code>share_targets</code> for that share (or if there's a wildcard <code>*</code> entry). If not, the request is silently refused — the server responds with an error message, but no file list, no paths, no data. The denied node has no way to know whether the share exists at all.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-trigger" onclick="toggleFaq(this)">
+          <span class="faq-q">Can I share files back and receive files from a collab node?</span>
+          <span class="faq-arrow">›</span>
+        </button>
+        <div class="faq-body">
+          <div class="faq-answer">
+            <strong>Yes, but both sides configure independently.</strong> If you want to receive files from collab-node, they need to run <code>syncmesh trust your-node</code> on their end and target you on one of their shares. You then use <code>syncmesh pull collab-node &lt;share&gt;</code> to pull it down. Neither side can push files to the other — all syncs are pull-based. The sender serves; the receiver requests.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-trigger" onclick="toggleFaq(this)">
+          <span class="faq-q">What happens when I remove a trusted node?</span>
+          <span class="faq-arrow">›</span>
+        </button>
+        <div class="faq-body">
+          <div class="faq-answer">
+            Running <code>syncmesh forget &lt;node&gt;</code> removes their entry from your local database. Their trust flag is gone, their share targets are cleared, and they drop off your Nodes list. If they reconnect, they'll appear as Unknown again. Files that have already synced to <code>~/syncs/their-node/</code> remain on disk — SyncMesh doesn't delete synced content when trust is removed. You can delete those folders manually.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-trigger" onclick="toggleFaq(this)">
+          <span class="faq-q">How do unknown nodes appear in the first place?</span>
+          <span class="faq-arrow">›</span>
+        </button>
+        <div class="faq-body">
+          <div class="faq-answer">
+            Two ways. <strong>LAN:</strong> any machine on your local network running SyncMesh will broadcast its announce packet on UDP :7699, and your daemon picks it up automatically. <strong>Relay:</strong> if someone knows your node ID, they can look it up on the relay and attempt a connection. In both cases, the node lands in your list as Unknown — authenticated but with zero access — until you explicitly trust them or ignore them.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-trigger" onclick="toggleFaq(this)">
+          <span class="faq-q">Is the connection encrypted?</span>
+          <span class="faq-arrow">›</span>
+        </button>
+        <div class="faq-body">
+          <div class="faq-answer">
+            <strong>Authentication is always cryptographic</strong> — Ed25519 challenge-response on every connection means you know exactly who you're talking to. <strong>Transport encryption</strong> (TLS on the WebSocket connection) is a Phase 3 feature. In Phase 1, the auth handshake is secure but the file transfer itself is unencrypted in transit. This is acceptable on a trusted LAN. For internet sync over the relay, TLS should be enabled before using it with sensitive data — this is noted in the roadmap.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ CLI REFERENCE ═══ -->
+  <div class="help-section" id="cli">
+    <div class="section-eyebrow">06 — CLI</div>
+    <div class="section-title">Node Commands</div>
+    <p class="section-sub">All node-related operations from the command line.</p>
+
+    <div class="cli-block">
+      <div class="cli-block-header">Discovery & Listing</div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> nodes</div>
+        <div class="cli-comment">List all known nodes — online, offline, all trust levels</div>
+      </div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> nodes <span class="cf">--lan</span></div>
+        <div class="cli-comment">Show only LAN-discovered nodes</div>
+      </div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> nodes <span class="cf">--internet</span></div>
+        <div class="cli-comment">Show only relay-registered nodes</div>
+      </div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> nodes <span class="cf">--owner</span></div>
+        <div class="cli-comment">Show only your own machines</div>
+      </div>
+    </div>
+
+    <div class="cli-block" style="margin-top: 3px;">
+      <div class="cli-block-header">Trust Management</div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> trust <span class="ca">&lt;name|id&gt;</span></div>
+        <div class="cli-comment">Mark a node as trusted — enables targeted share access</div>
+      </div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> forget <span class="ca">&lt;name|id&gt;</span></div>
+        <div class="cli-comment">Remove node from database entirely</div>
+      </div>
+    </div>
+
+    <div class="cli-block" style="margin-top: 3px;">
+      <div class="cli-block-header">Sync</div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> sync</div>
+        <div class="cli-comment">Trigger sync with all trusted and connected peers</div>
+      </div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> sync <span class="ca">&lt;name|id&gt;</span></div>
+        <div class="cli-comment">Trigger sync with one specific peer</div>
+      </div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> pull <span class="ca">&lt;node&gt; &lt;share&gt;</span></div>
+        <div class="cli-comment">Pull a specific share from a trusted node</div>
+      </div>
+    </div>
+
+    <div class="cli-block" style="margin-top: 3px;">
+      <div class="cli-block-header">Targeting Collab Nodes on Shares</div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> share <span class="ca">~/path</span> <span class="cf">--target collab-node</span></div>
+        <div class="cli-comment">Share a path and target it to a specific node</div>
+      </div>
+      <div class="cli-line">
+        <div class="cli-cmd"><span class="cn">syncmesh</span> share <span class="ca">~/path</span> <span class="cf">--target all-owner</span></div>
+        <div class="cli-comment">Default — share with all owner nodes only</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<script>
+  // Scroll progress
+  document.getElementById('main').addEventListener('scroll', () => {
+    const el = document.getElementById('main')
+    const p = el.scrollTop / (el.scrollHeight - el.clientHeight)
+    document.getElementById('progress').style.width = (p * 100) + '%'
+  })
+
+  // Active nav link
+  function setActive(el) {
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'))
+    el.classList.add('active')
+  }
+
+  // Intersection observer
+  const sections = document.querySelectorAll('[id]')
+  const navLinks = document.querySelectorAll('.nav-link')
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(l => l.classList.remove('active'))
+        const link = document.querySelector(`.nav-link[href="#${e.target.id}"]`)
+        if (link) link.classList.add('active')
+      }
+    })
+  }, { threshold: 0.3, root: document.getElementById('main') })
+
+  sections.forEach(s => obs.observe(s))
+
+  // FAQ accordion
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item')
+    const body = item.querySelector('.faq-body')
+    const isOpen = item.classList.contains('open')
+
+    document.querySelectorAll('.faq-item.open').forEach(el => {
+      el.classList.remove('open')
+      el.querySelector('.faq-body').style.maxHeight = null
+    })
+
+    if (!isOpen) {
+      item.classList.add('open')
+      body.style.maxHeight = body.scrollHeight + 'px'
+    }
+  }
+</script>
+</body>
+</html>

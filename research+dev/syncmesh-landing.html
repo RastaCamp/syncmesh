@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNCMESH — Secure Peer Sync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;400;500;600;700;800;900&family=Barlow:wght@300;400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg0:    #0b0713;
+  --bg1:    #110d1f;
+  --bg2:    #180f2a;
+  --bg3:    #200d35;
+  --purple: #3d1060;
+  --violet: #6b1fa8;
+  --pink:   #ff0080;
+  --pink2:  #ff4db3;
+  --white:  #ffffff;
+  --off:    #c8b8e0;
+  --muted:  #7a6a90;
+  --dim:    #3d2d55;
+  --mono:   'Share Tech Mono', monospace;
+  --cond:   'Barlow Condensed', sans-serif;
+  --body:   'Barlow', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg0);
+  color: var(--white);
+  font-family: var(--body);
+  overflow-x: hidden;
+  line-height: 1;
+}
+
+/* ─── SHARED ─── */
+.label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pink { color: var(--pink); }
+
+/* ─── RIGHT EDGE BAR ─── */
+.edge-bar {
+  position: fixed;
+  right: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--pink);
+  z-index: 999;
+  box-shadow: 0 0 20px var(--pink), 0 0 60px rgba(255,0,128,0.4);
+}
+
+/* ─── VERTICAL RIGHT TEXT ─── */
+.vert-text {
+  position: fixed;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%) rotate(90deg);
+  font-family: var(--cond);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  color: var(--dim);
+  text-transform: uppercase;
+  z-index: 998;
+  white-space: nowrap;
+}
+
+/* ─── NAV ─── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 48px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  background: linear-gradient(to bottom, rgba(11,7,19,0.95) 0%, transparent 100%);
+}
+
+.nav-logo {
+  font-family: var(--cond);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-logo-hex {
+  width: 22px; height: 22px;
+  color: var(--pink);
+  filter: drop-shadow(0 0 6px var(--pink));
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--white); }
+
+.nav-cta {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--pink);
+  border: 1px solid var(--pink);
+  padding: 8px 18px;
+  text-decoration: none;
+  transition: all 0.2s;
+  box-shadow: 0 0 12px rgba(255,0,128,0.2);
+}
+
+.nav-cta:hover {
+  background: var(--pink);
+  color: var(--white);
+  box-shadow: 0 0 24px rgba(255,0,128,0.5);
+}
+
+/* ─── HERO ─── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+/* Ghost number watermark */
+.ghost-num {
+  position: absolute;
+  font-family: var(--cond);
+  font-weight: 900;
+  color: rgba(109,31,168,0.12);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ghost-num-hero {
+  font-size: clamp(180px, 30vw, 380px);
+  right: -40px;
+  bottom: -60px;
+  letter-spacing: -0.05em;
+}
+
+/* Quadrant labels */
+.quadrant {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+}
+
+.q-nw { top: 120px; left: 48px; }
+.q-ne { top: 120px; right: 48px; }
+.q-sw { bottom: 60px; left: 48px; }
+.q-se { bottom: 60px; right: 48px; }
+
+/* Radial glow */
+.hero-glow {
+  position: absolute;
+  width: 700px; height: 700px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(109,31,168,0.35) 0%, rgba(61,16,96,0.15) 40%, transparent 70%);
+  top: 50%; left: 50%;
+  transform: translate(-20%, -50%);
+  pointer-events: none;
+}
+
+.hero-glow2 {
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,0,128,0.12) 0%, transparent 70%);
+  top: 30%; left: 55%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+
+/* Grid overlay */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 80px 80px;
+  pointer-events: none;
+}
+
+/* Horizontal divider lines */
+.h-line {
+  position: absolute;
+  left: 0; right: 32px;
+  height: 1px;
+  background: rgba(255,255,255,0.06);
+}
+
+.h-line-1 { top: 88px; }
+.h-line-2 { bottom: 0; }
+
+/* Center vertical tick */
+.v-tick {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  background: rgba(255,255,255,0.08);
+}
+
+.v-tick-top { top: 88px; height: 60px; }
+.v-tick-bot { bottom: 0; height: 60px; }
+
+.hero-inner {
+  position: relative;
+  z-index: 10;
+  padding: 140px 48px 80px;
+  max-width: 700px;
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--pink);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--pink);
+  box-shadow: 0 0 6px var(--pink);
+}
+
+.hero-title {
+  font-family: var(--cond);
+  font-size: clamp(64px, 9vw, 120px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 0.9;
+  color: var(--white);
+  margin-bottom: 10px;
+}
+
+.hero-title-sub {
+  font-family: var(--cond);
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--off);
+  margin-bottom: 36px;
+}
+
+.hero-title-sub span { color: var(--pink); }
+
+.hero-desc {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--off);
+  line-height: 1.75;
+  max-width: 480px;
+  margin-bottom: 40px;
+  letter-spacing: 0.02em;
+}
+
+.hero-ctas {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.btn-primary {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background: var(--pink);
+  color: var(--white);
+  padding: 13px 28px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(255,0,128,0.4);
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary:hover { box-shadow: 0 0 40px rgba(255,0,128,0.7); transform: translateY(-1px); }
+
+.btn-ghost {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--off);
+  padding: 13px 28px;
+  border: 1px solid var(--dim);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-ghost:hover { border-color: var(--off); color: var(--white); }
+
+/* Hero stats */
+.hero-stats {
+  position: absolute;
+  right: 80px;
+  bottom: 100px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 10;
+}
+
+.hero-stat {
+  text-align: right;
+}
+
+.stat-val {
+  font-family: var(--cond);
+  font-size: 40px;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1;
+  letter-spacing: 0.05em;
+}
+
+.stat-val span { font-size: 20px; color: var(--pink); }
+
+.stat-lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+/* ─── SECTION WRAPPER ─── */
+.section {
+  position: relative;
+  padding: 100px 48px;
+  overflow: hidden;
+}
+
+.section-header {
+  margin-bottom: 60px;
+}
+
+.section-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--pink);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-num::after { content: ''; flex: 1; max-width: 40px; height: 1px; background: var(--pink); opacity: 0.5; }
+
+.section-title {
+  font-family: var(--cond);
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  line-height: 0.95;
+}
+
+.section-title-lo {
+  font-family: var(--cond);
+  font-size: clamp(20px, 3vw, 36px);
+  font-weight: 300;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ─── ARCHITECTURE DIAGRAM SECTION ─── */
+.arch-section {
+  background: var(--bg1);
+  border-top: 1px solid rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.arch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+
+.arch-panel {
+  background: var(--bg0);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.arch-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--pink), transparent);
+  opacity: 0.3;
+}
+
+.arch-panel-title {
+  font-family: var(--cond);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+
+.arch-panel-sub {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+/* SVG diagram styles */
+.diagram-svg {
+  width: 100%;
+  display: block;
+}
+
+/* ─── FEATURE STRIP ─── */
+.feature-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.feature-item {
+  padding: 40px 32px;
+  border-right: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-item:last-child { border-right: none; }
+
+.feature-item::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: var(--pink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+.feature-item:hover::after { transform: scaleX(1); }
+
+.feat-num {
+  font-family: var(--cond);
+  font-size: 48px;
+  font-weight: 900;
+  color: rgba(109,31,168,0.25);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.feat-title {
+  font-family: var(--cond);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.feat-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* ─── PORT / PROTOCOL TABLE ─── */
+.proto-section {
+  background: var(--bg1);
+}
+
+.proto-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.proto-table { width: 100%; border-collapse: collapse; }
+
+.proto-table thead th {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  font-weight: 400;
+}
+
+.proto-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.15s;
+}
+
+.proto-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.proto-table td { padding: 13px 14px; }
+
+.port-num {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--pink);
+}
+
+.port-proto {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+
+.port-desc {
+  font-size: 12px;
+  color: var(--off);
+  font-weight: 300;
+}
+
+/* ─── SECURITY SECTION ─── */
+.security-section {
+  position: relative;
+}
+
+.handshake-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: 640px;
+}
+
+.hs-step {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 0;
+  position: relative;
+}
+
+.hs-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 60px;
+  top: 52px;
+  height: 28px;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--pink), transparent);
+  opacity: 0.5;
+}
+
+.hs-dir {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--pink);
+  letter-spacing: 0.1em;
+  text-align: center;
+  padding: 18px 0;
+  border-right: 1px solid rgba(255,0,128,0.2);
+  position: relative;
+}
+
+.hs-dir::before {
+  content: '';
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
+  position: absolute;
+  right: -4.5px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hs-content {
+  padding: 14px 24px;
+}
+
+.hs-msg {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+
+.hs-msg .msg-type { color: var(--pink); }
+.hs-msg .msg-fields { color: var(--off); }
+
+.hs-note {
+  font-size: 11px;
+  color: var(--muted);
+  font-style: italic;
+  font-family: var(--body);
+}
+
+/* ─── TRUST MODEL ─── */
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin-top: 40px;
+}
+
+.trust-card {
+  background: var(--bg1);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 28px;
+  position: relative;
+}
+
+.trust-level {
+  font-family: var(--cond);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.trust-level-owner { color: var(--pink); }
+.trust-level-trusted { color: #b060ff; }
+.trust-level-unknown { color: var(--muted); }
+
+.trust-title {
+  font-family: var(--cond);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.trust-desc { font-size: 12px; color: var(--muted); line-height: 1.65; font-weight: 300; }
+
+.trust-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  padding: 3px 8px;
+  border: 1px solid;
+  margin-top: 14px;
+  text-transform: uppercase;
+}
+
+.trust-badge-owner { color: var(--pink); border-color: rgba(255,0,128,0.3); background: rgba(255,0,128,0.05); }
+.trust-badge-trusted { color: #b060ff; border-color: rgba(176,96,255,0.3); background: rgba(176,96,255,0.05); }
+.trust-badge-unknown { color: var(--muted); border-color: var(--dim); background: transparent; }
+
+/* ─── SYNC FLOW ─── */
+.sync-section {
+  background: var(--bg1);
+}
+
+/* ─── CLI SECTION ─── */
+.cli-section { }
+
+.cli-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+
+.cli-group {
+  background: var(--bg1);
+  border: 1px solid rgba(255,255,255,0.05);
+  padding: 24px;
+}
+
+.cli-group-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--pink);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cli-group-label::before { content: '//'; color: var(--dim); }
+
+.cli-cmd {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  align-items: baseline;
+}
+
+.cli-cmd:last-child { border-bottom: none; }
+
+.cmd-text {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--white);
+  flex-shrink: 0;
+}
+
+.cmd-text .cmd-name { color: var(--pink); }
+.cmd-text .cmd-arg { color: #b060ff; }
+.cmd-text .cmd-flag { color: var(--off); }
+
+.cmd-comment { font-size: 11px; color: var(--muted); font-style: italic; }
+
+/* ─── DISCOVERY SECTION ─── */
+.discovery-section {
+  background: linear-gradient(135deg, var(--bg0) 0%, var(--bg2) 50%, var(--bg0) 100%);
+}
+
+/* ─── FOOTER ─── */
+footer {
+  background: var(--bg0);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-logo {
+  font-family: var(--cond);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  color: var(--white);
+}
+
+.footer-logo span { color: var(--pink); }
+
+.footer-line {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--pink); }
+  50% { opacity: 0.4; box-shadow: 0 0 2px var(--pink); }
+}
+
+@keyframes dashFlow {
+  to { stroke-dashoffset: -20; }
+}
+
+@keyframes nodePulse {
+  0%, 100% { r: 5; }
+  50% { r: 7; }
+}
+
+.hero-inner { animation: fadeInUp 0.7s ease 0.1s both; }
+
+/* Animated SVG edges */
+.flow-line {
+  stroke-dasharray: 6 4;
+  animation: dashFlow 1.5s linear infinite;
+}
+
+.node-pulse { animation: nodePulse 2s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<!-- Edge decoration -->
+<div class="edge-bar"></div>
+<div class="vert-text">S Y N C M E S H &nbsp; · &nbsp; P 2 P &nbsp; S Y N C</div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-logo">
+    <svg class="nav-logo-hex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 2L22 7v10L12 22 2 17V7z"/>
+    </svg>
+    SYNCMESH
+  </div>
+  <ul class="nav-links">
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#sync">Sync Engine</a></li>
+    <li><a href="#cli">CLI</a></li>
+  </ul>
+  <a class="nav-cta" href="#">Get Started →</a>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="h-line h-line-1"></div>
+  <div class="h-line h-line-2"></div>
+  <div class="v-tick v-tick-top"></div>
+  <div class="v-tick v-tick-bot"></div>
+  <div class="ghost-num ghost-num-hero">⬡</div>
+
+  <div class="quadrant q-nw label">NO.01</div>
+  <div class="quadrant q-ne label">NO.02</div>
+  <div class="quadrant q-sw label">NO.03</div>
+  <div class="quadrant q-se" style="right: 48px;" class="label">
+    <span class="label">NO.04</span>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Secure Peer-to-Peer File Sync</div>
+    <h1 class="hero-title">SYNC<br>MESH</h1>
+    <div class="hero-title-sub">Every node is a <span>server.</span></div>
+    <p class="hero-desc">
+      Encrypted peer sync for your machines. LAN discovery, zero-config trust, internet relay — your files move between devices without touching a cloud.
+    </p>
+    <div class="hero-ctas">
+      <a class="btn-primary" href="#">bun run init</a>
+      <a class="btn-ghost" href="#architecture">See Architecture →</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="stat-val">Ed<span>25519</span></div>
+      <div class="stat-lbl">Cryptographic Auth</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-val">64<span>KB</span></div>
+      <div class="stat-lbl">Chunk Transfer Size</div>
+    </div>
+    <div class="hero-stat">
+      <div class="stat-val">0<span>ms</span></div>
+      <div class="stat-lbl">Config Required</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FEATURE STRIP ═══ -->
+<div class="feature-strip">
+  <div class="feature-item">
+    <div class="feat-num">01</div>
+    <div class="feat-title">LAN Zero-Config</div>
+    <div class="feat-desc">UDP broadcast discovery. Nodes announce on startup. Same-owner devices auto-trust and connect within seconds.</div>
+  </div>
+  <div class="feature-item">
+    <div class="feat-num">02</div>
+    <div class="feat-title">Ed25519 Auth</div>
+    <div class="feat-desc">Every peer connection requires a signed cryptographic handshake. No credentials stored on any relay or server.</div>
+  </div>
+  <div class="feature-item">
+    <div class="feat-num">03</div>
+    <div class="feat-title">Manifest Diff</div>
+    <div class="feat-desc">SHA-256 file manifests. Only changed files transfer. Never retransmit what the peer already has.</div>
+  </div>
+  <div class="feature-item">
+    <div class="feat-num">04</div>
+    <div class="feat-title">Relay Discovery</div>
+    <div class="feat-desc">Self-hosted relay at syncmesh.rastacamp.com. Pure directory service — file data never leaves your machines.</div>
+  </div>
+</div>
+
+<!-- ═══ ARCHITECTURE ═══ -->
+<section class="section arch-section" id="architecture">
+  <div class="ghost-num" style="font-size: 200px; right: -20px; top: -20px; opacity: 0.06;">001</div>
+  <div class="section-header">
+    <div class="section-num">01 — Architecture</div>
+    <div class="section-title">DAEMON</div>
+    <div class="section-title-lo">System Design</div>
+  </div>
+
+  <div class="arch-grid">
+
+    <!-- Diagram 1: Daemon internals -->
+    <div class="arch-panel">
+      <div class="arch-panel-title">Daemon Internals</div>
+      <div class="arch-panel-sub">Subsystem graph · port map</div>
+      <svg class="diagram-svg" viewBox="0 0 420 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Outer daemon box -->
+        <rect x="10" y="10" width="400" height="300" rx="2" stroke="rgba(255,255,255,0.08)" stroke-width="1" fill="rgba(255,255,255,0.01)"/>
+        <text x="22" y="26" font-family="'Share Tech Mono'" font-size="9" fill="rgba(255,255,255,0.2)" letter-spacing="2">SYNCMESH DAEMON</text>
+
+        <!-- Top ports row -->
+        <!-- IPC :7700 -->
+        <rect x="30" y="40" width="90" height="32" rx="1" fill="rgba(255,0,128,0.08)" stroke="rgba(255,0,128,0.3)" stroke-width="1"/>
+        <text x="75" y="53" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#ff0080">:7700</text>
+        <text x="75" y="65" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.6)">IPC SERVER</text>
+
+        <!-- UI :7701 -->
+        <rect x="165" y="40" width="90" height="32" rx="1" fill="rgba(176,96,255,0.08)" stroke="rgba(176,96,255,0.3)" stroke-width="1"/>
+        <text x="210" y="53" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#b060ff">:7701</text>
+        <text x="210" y="65" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.6)">UI SERVER</text>
+
+        <!-- Peer :7702 -->
+        <rect x="300" y="40" width="90" height="32" rx="1" fill="rgba(109,31,168,0.15)" stroke="rgba(109,31,168,0.5)" stroke-width="1"/>
+        <text x="345" y="53" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#b060ff">:7702</text>
+        <text x="345" y="65" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.6)">PEER WS</text>
+
+        <!-- Lines down to event bus -->
+        <line x1="75" y1="72" x2="75" y2="110" stroke="rgba(255,0,128,0.3)" stroke-width="1"/>
+        <line x1="210" y1="72" x2="210" y2="110" stroke="rgba(176,96,255,0.3)" stroke-width="1"/>
+        <line x1="345" y1="72" x2="345" y2="110" stroke="rgba(109,31,168,0.4)" stroke-width="1"/>
+        <line x1="75" y1="110" x2="345" y2="110" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+        <!-- Event Bus -->
+        <rect x="130" y="110" width="160" height="30" rx="1" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        <text x="210" y="122" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.4)" letter-spacing="2">IPC HANDLER</text>
+        <text x="210" y="133" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.2)">command router</text>
+
+        <!-- Lines down from event bus to subsystems -->
+        <line x1="210" y1="140" x2="210" y2="160" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <line x1="55" y1="160" x2="365" y2="160" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+        <line x1="55" y1="160" x2="55" y2="180" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <line x1="150" y1="160" x2="150" y2="180" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <line x1="265" y1="160" x2="265" y2="180" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <line x1="365" y1="160" x2="365" y2="180" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+        <!-- Subsystem boxes -->
+        <!-- Discovery -->
+        <rect x="18" y="180" width="74" height="44" rx="1" fill="rgba(255,0,128,0.05)" stroke="rgba(255,0,128,0.2)" stroke-width="1"/>
+        <text x="55" y="196" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="#ff4db3">DISCOVERY</text>
+        <text x="55" y="208" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,0,128,0.4)">UDP :7699</text>
+        <text x="55" y="218" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,0,128,0.3)">broadcast</text>
+
+        <!-- Relay Client -->
+        <rect x="108" y="180" width="84" height="44" rx="1" fill="rgba(176,96,255,0.05)" stroke="rgba(176,96,255,0.2)" stroke-width="1"/>
+        <text x="150" y="196" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="#b060ff">RELAY</text>
+        <text x="150" y="208" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.4)">CLIENT</text>
+        <text x="150" y="218" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.3)">https heartbeat</text>
+
+        <!-- Sync Engine -->
+        <rect x="208" y="180" width="114" height="44" rx="1" fill="rgba(109,31,168,0.1)" stroke="rgba(109,31,168,0.4)" stroke-width="1"/>
+        <text x="265" y="196" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="#9940d0">SYNC ENGINE</text>
+        <text x="265" y="208" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(153,64,208,0.5)">manifest · diff</text>
+        <text x="265" y="218" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(153,64,208,0.4)">chunk transfer</text>
+
+        <!-- Watcher -->
+        <rect x="330" y="180" width="70" height="44" rx="1" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+        <text x="365" y="196" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.4)">WATCHER</text>
+        <text x="365" y="208" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,255,255,0.2)">chokidar</text>
+        <text x="365" y="218" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,255,255,0.15)">fs events</text>
+
+        <!-- DB line at bottom -->
+        <line x1="55" y1="224" x2="55" y2="250" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="150" y1="224" x2="150" y2="250" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="265" y1="224" x2="265" y2="250" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="365" y1="224" x2="365" y2="250" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="55" y1="250" x2="365" y2="250" stroke="rgba(255,255,255,0.04)" stroke-width="1"/>
+        <line x1="210" y1="250" x2="210" y2="268" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+
+        <!-- DB layer -->
+        <rect x="130" y="268" width="160" height="28" rx="1" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <text x="210" y="280" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)" letter-spacing="2">SQLITE · DRIZZLE ORM</text>
+        <text x="210" y="290" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,255,255,0.15)">~/.syncmesh/data.db</text>
+
+        <!-- Animated flow on peer WS line -->
+        <line x1="345" y1="72" x2="345" y2="160" stroke="rgba(109,31,168,0.6)" stroke-width="1.5" stroke-dasharray="5 4" class="flow-line"/>
+      </svg>
+    </div>
+
+    <!-- Diagram 2: Network topology -->
+    <div class="arch-panel">
+      <div class="arch-panel-title">Network Topology</div>
+      <div class="arch-panel-sub">Node mesh · relay · discovery</div>
+      <svg class="diagram-svg" viewBox="0 0 420 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Relay at top center -->
+        <rect x="155" y="14" width="110" height="36" rx="1" fill="rgba(255,0,128,0.08)" stroke="rgba(255,0,128,0.4)" stroke-width="1"/>
+        <text x="210" y="27" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#ff0080" letter-spacing="1">RELAY</text>
+        <text x="210" y="40" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.5)">syncmesh.rastacamp.com</text>
+
+        <!-- Node A - top left -->
+        <circle cx="80" cy="140" r="30" fill="rgba(109,31,168,0.15)" stroke="rgba(109,31,168,0.6)" stroke-width="1.5"/>
+        <text x="80" y="136" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="#b060ff">NODE A</text>
+        <text x="80" y="148" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.5)">laptop</text>
+        <circle cx="80" cy="140" r="5" fill="#ff0080" class="node-pulse" style="animation-delay:0s"/>
+
+        <!-- Node B - top right -->
+        <circle cx="340" cy="140" r="30" fill="rgba(109,31,168,0.15)" stroke="rgba(109,31,168,0.6)" stroke-width="1.5"/>
+        <text x="340" y="136" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="#b060ff">NODE B</text>
+        <text x="340" y="148" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.5)">desktop</text>
+        <circle cx="340" cy="140" r="5" fill="#ff0080" class="node-pulse" style="animation-delay:0.7s"/>
+
+        <!-- Node C - bottom center -->
+        <circle cx="210" cy="265" r="30" fill="rgba(109,31,168,0.15)" stroke="rgba(109,31,168,0.6)" stroke-width="1.5"/>
+        <text x="210" y="261" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="#b060ff">NODE C</text>
+        <text x="210" y="273" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.5)">server</text>
+        <circle cx="210" cy="265" r="5" fill="#ff0080" class="node-pulse" style="animation-delay:1.4s"/>
+
+        <!-- Relay → Node A (dashed = internet) -->
+        <line x1="173" y1="46" x2="102" y2="115" stroke="rgba(255,0,128,0.3)" stroke-width="1" stroke-dasharray="4 3" class="flow-line"/>
+        <text x="118" y="88" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,0,128,0.4)" transform="rotate(-40, 118, 88)">register</text>
+
+        <!-- Relay → Node B -->
+        <line x1="247" y1="46" x2="318" y2="115" stroke="rgba(255,0,128,0.3)" stroke-width="1" stroke-dasharray="4 3" class="flow-line"/>
+        <text x="296" y="88" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,0,128,0.4)" transform="rotate(40, 296, 88)">lookup</text>
+
+        <!-- Node A ↔ Node B (solid = direct WS) -->
+        <line x1="110" y1="140" x2="310" y2="140" stroke="rgba(176,96,255,0.5)" stroke-width="1.5"/>
+        <text x="210" y="133" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.6)">ws:// Ed25519</text>
+
+        <!-- Node A ↔ Node C -->
+        <line x1="96" y1="166" x2="190" y2="241" stroke="rgba(176,96,255,0.5)" stroke-width="1.5"/>
+
+        <!-- Node B ↔ Node C -->
+        <line x1="324" y1="166" x2="230" y2="241" stroke="rgba(176,96,255,0.5)" stroke-width="1.5"/>
+
+        <!-- UDP broadcast ring around A -->
+        <circle cx="80" cy="140" r="48" stroke="rgba(255,0,128,0.1)" stroke-width="1" stroke-dasharray="3 4"/>
+        <text x="80" y="200" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,0,128,0.25)">UDP :7699</text>
+
+        <!-- Labels -->
+        <text x="12" y="310" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.4)">── direct WS peer</text>
+        <text x="135" y="310" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.4)">╌╌ relay (HTTPS)</text>
+        <text x="265" y="310" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.2)">◌ UDP broadcast</text>
+      </svg>
+    </div>
+
+    <!-- Diagram 3: Sync flow -->
+    <div class="arch-panel">
+      <div class="arch-panel-title">Sync Protocol</div>
+      <div class="arch-panel-sub">Manifest · diff · transfer cycle</div>
+      <svg class="diagram-svg" viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- Two columns: Receiver | Sender -->
+        <text x="100" y="18" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="rgba(176,96,255,0.7)" letter-spacing="2">RECEIVER</text>
+        <text x="320" y="18" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="rgba(255,0,128,0.7)" letter-spacing="2">SENDER</text>
+
+        <line x1="100" y1="24" x2="100" y2="248" stroke="rgba(176,96,255,0.15)" stroke-width="1"/>
+        <line x1="320" y1="24" x2="320" y2="248" stroke="rgba(255,0,128,0.15)" stroke-width="1"/>
+
+        <!-- Step 1: MANIFEST_REQUEST → -->
+        <line x1="108" y1="50" x2="312" y2="50" stroke="rgba(255,0,128,0.6)" stroke-width="1" marker-end="url(#arrowR)"/>
+        <text x="210" y="45" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#ff0080">MANIFEST_REQUEST</text>
+        <circle cx="100" cy="50" r="4" fill="rgba(176,96,255,0.8)"/>
+
+        <!-- Step 2: MANIFEST ← -->
+        <line x1="312" y1="90" x2="108" y2="90" stroke="rgba(176,96,255,0.6)" stroke-width="1" marker-end="url(#arrowL)"/>
+        <text x="210" y="85" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#b060ff">MANIFEST</text>
+        <text x="320" y="104" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.4)">build file tree</text>
+        <text x="320" y="113" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.3)">SHA-256 hashes</text>
+        <circle cx="320" cy="90" r="4" fill="rgba(255,0,128,0.8)"/>
+
+        <!-- Diff box -->
+        <rect x="56" y="104" width="88" height="22" rx="1" fill="rgba(176,96,255,0.05)" stroke="rgba(176,96,255,0.2)" stroke-width="1"/>
+        <text x="100" y="119" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.6)">diff vs local</text>
+
+        <!-- Step 3: FILE_REQUEST → -->
+        <line x1="108" y1="148" x2="312" y2="148" stroke="rgba(255,0,128,0.6)" stroke-width="1" marker-end="url(#arrowR)" stroke-dasharray="3 2"/>
+        <text x="210" y="143" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#ff4db3">FILE_REQUEST ×N</text>
+        <circle cx="100" cy="148" r="4" fill="rgba(176,96,255,0.8)"/>
+
+        <!-- Step 4: FILE_CHUNK ← -->
+        <line x1="312" y1="182" x2="108" y2="182" stroke="rgba(176,96,255,0.6)" stroke-width="1.5" marker-end="url(#arrowL)"/>
+        <text x="210" y="177" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#b060ff">FILE_CHUNK (64KB)</text>
+        <circle cx="320" cy="182" r="4" fill="rgba(255,0,128,0.8)"/>
+
+        <!-- Verify box -->
+        <rect x="56" y="195" width="88" height="22" rx="1" fill="rgba(176,96,255,0.05)" stroke="rgba(176,96,255,0.2)" stroke-width="1"/>
+        <text x="100" y="210" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.6)">SHA-256 verify</text>
+
+        <!-- Step 5: SYNC_COMPLETE → -->
+        <line x1="108" y1="236" x2="312" y2="236" stroke="rgba(109,31,168,0.5)" stroke-width="1" marker-end="url(#arrowR)"/>
+        <text x="210" y="231" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="rgba(176,96,255,0.5)">SYNC_COMPLETE</text>
+        <circle cx="100" cy="236" r="4" fill="rgba(176,96,255,0.5)"/>
+
+        <!-- Arrow markers -->
+        <defs>
+          <marker id="arrowR" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6 Z" fill="rgba(255,0,128,0.6)"/>
+          </marker>
+          <marker id="arrowL" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto">
+            <path d="M6,0 L0,3 L6,6 Z" fill="rgba(176,96,255,0.6)"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- Diagram 4: DB Schema -->
+    <div class="arch-panel">
+      <div class="arch-panel-title">Database Schema</div>
+      <div class="arch-panel-sub">SQLite · Drizzle ORM · 7 tables</div>
+      <svg class="diagram-svg" viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+        <!-- identity table -->
+        <rect x="14" y="14" width="110" height="74" rx="1" fill="rgba(255,0,128,0.05)" stroke="rgba(255,0,128,0.3)" stroke-width="1"/>
+        <rect x="14" y="14" width="110" height="18" rx="1" fill="rgba(255,0,128,0.12)"/>
+        <text x="69" y="26" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#ff0080" letter-spacing="1">identity</text>
+        <text x="20" y="42" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.4)">nodeId</text>
+        <text x="20" y="54" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">nodeName</text>
+        <text x="20" y="66" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">ownerKeyHash</text>
+        <text x="20" y="78" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">publicKey</text>
+
+        <!-- nodes table -->
+        <rect x="155" y="14" width="110" height="88" rx="1" fill="rgba(176,96,255,0.05)" stroke="rgba(176,96,255,0.3)" stroke-width="1"/>
+        <rect x="155" y="14" width="110" height="18" rx="1" fill="rgba(176,96,255,0.12)"/>
+        <text x="210" y="26" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#b060ff" letter-spacing="1">nodes</text>
+        <text x="161" y="42" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.4)">id (nodeId)</text>
+        <text x="161" y="54" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">name</text>
+        <text x="161" y="66" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">ownerKeyHash</text>
+        <text x="161" y="78" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">lastIp · port</text>
+        <text x="161" y="90" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.5)">trusted: bool</text>
+
+        <!-- shares table -->
+        <rect x="296" y="14" width="110" height="88" rx="1" fill="rgba(109,31,168,0.1)" stroke="rgba(109,31,168,0.4)" stroke-width="1"/>
+        <rect x="296" y="14" width="110" height="18" rx="1" fill="rgba(109,31,168,0.2)"/>
+        <text x="351" y="26" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="#9940d0" letter-spacing="1">shares</text>
+        <text x="302" y="42" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.4)">id</text>
+        <text x="302" y="54" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">localPath</text>
+        <text x="302" y="66" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">name · type</text>
+        <text x="302" y="78" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">syncPath</text>
+        <text x="302" y="90" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.2)">isPublic</text>
+
+        <!-- share_targets -->
+        <rect x="296" y="120" width="110" height="54" rx="1" fill="rgba(109,31,168,0.06)" stroke="rgba(109,31,168,0.25)" stroke-width="1"/>
+        <rect x="296" y="120" width="110" height="15" rx="1" fill="rgba(109,31,168,0.12)"/>
+        <text x="351" y="131" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(153,64,208,0.7)" letter-spacing="1">share_targets</text>
+        <text x="302" y="146" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">shareId →</text>
+        <text x="302" y="158" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">nodeId / '*'</text>
+        <text x="302" y="168" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.3)">* = all-owner</text>
+
+        <!-- sync_state -->
+        <rect x="155" y="120" width="110" height="68" rx="1" fill="rgba(176,96,255,0.04)" stroke="rgba(176,96,255,0.2)" stroke-width="1"/>
+        <rect x="155" y="120" width="110" height="15" rx="1" fill="rgba(176,96,255,0.1)"/>
+        <text x="210" y="131" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.6)" letter-spacing="1">sync_state</text>
+        <text x="161" y="146" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">shareId · nodeId</text>
+        <text x="161" y="158" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">lastSyncAt</text>
+        <text x="161" y="170" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.4)">status enum</text>
+        <text x="161" y="182" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.2)">bytesTransferred</text>
+
+        <!-- file_manifest -->
+        <rect x="14" y="120" width="110" height="82" rx="1" fill="rgba(255,0,128,0.04)" stroke="rgba(255,0,128,0.15)" stroke-width="1"/>
+        <rect x="14" y="120" width="110" height="15" rx="1" fill="rgba(255,0,128,0.08)"/>
+        <text x="69" y="131" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,77,179,0.6)" letter-spacing="1">file_manifest</text>
+        <text x="20" y="146" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">shareId</text>
+        <text x="20" y="158" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">relativePath</text>
+        <text x="20" y="170" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.3)">size · modifiedAt</text>
+        <text x="20" y="182" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.4)">hash (SHA-256)</text>
+        <text x="20" y="194" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.2)">syncedAt</text>
+
+        <!-- Relation lines -->
+        <!-- shares → share_targets -->
+        <line x1="351" y1="102" x2="351" y2="120" stroke="rgba(109,31,168,0.4)" stroke-width="1" stroke-dasharray="3 2"/>
+
+        <!-- shares → sync_state -->
+        <line x1="296" y1="58" x2="265" y2="58" stroke="rgba(176,96,255,0.25)" stroke-width="1" stroke-dasharray="2 2"/>
+        <line x1="265" y1="58" x2="265" y2="120" stroke="rgba(176,96,255,0.25)" stroke-width="1" stroke-dasharray="2 2"/>
+
+        <!-- shares → file_manifest -->
+        <line x1="296" y1="44" x2="280" y2="44" stroke="rgba(255,77,179,0.2)" stroke-width="1" stroke-dasharray="2 2"/>
+        <line x1="280" y1="44" x2="280" y2="130" stroke="rgba(255,77,179,0.2)" stroke-width="1" stroke-dasharray="2 2"/>
+        <line x1="280" y1="130" x2="124" y2="130" stroke="rgba(255,77,179,0.2)" stroke-width="1" stroke-dasharray="2 2"/>
+
+        <!-- config table -->
+        <rect x="14" y="222" width="395" height="30" rx="1" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <text x="211" y="233" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.2)" letter-spacing="3">config</text>
+        <text x="211" y="245" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,255,255,0.12)">key · value — user settings store</text>
+      </svg>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ SECURITY ═══ -->
+<section class="section security-section" id="security">
+  <div class="ghost-num" style="font-size: 200px; left: -30px; bottom: -40px;">002</div>
+  <div class="section-header">
+    <div class="section-num">02 — Security</div>
+    <div class="section-title">CRYPTOGRAPHIC</div>
+    <div class="section-title-lo">Identity &amp; Trust</div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start;">
+
+    <!-- Handshake flow -->
+    <div>
+      <div style="font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 20px;">WS Authentication Handshake</div>
+      <div class="handshake-flow">
+        <div class="hs-step">
+          <div class="hs-dir">→</div>
+          <div class="hs-content">
+            <div class="hs-msg"><span class="msg-type">HELLO</span> <span class="msg-fields">{ nodeId, publicKey, timestamp, sig(ts) }</span></div>
+            <div class="hs-note">Initiating node proves possession of private key</div>
+          </div>
+        </div>
+        <div class="hs-step">
+          <div class="hs-dir">←</div>
+          <div class="hs-content">
+            <div class="hs-msg"><span class="msg-type">CHALLENGE</span> <span class="msg-fields">{ nonce (32-byte random) }</span></div>
+            <div class="hs-note">Receiver issues a one-time challenge</div>
+          </div>
+        </div>
+        <div class="hs-step">
+          <div class="hs-dir">→</div>
+          <div class="hs-content">
+            <div class="hs-msg"><span class="msg-type">RESPONSE</span> <span class="msg-fields">{ sig(nonce) }</span></div>
+            <div class="hs-note">Signed with Ed25519 private key — proves identity</div>
+          </div>
+        </div>
+        <div class="hs-step">
+          <div class="hs-dir">←</div>
+          <div class="hs-content">
+            <div class="hs-msg"><span class="msg-type" style="color: #50ff80;">ACCEPTED</span> <span class="msg-fields">| REJECTED { reason }</span></div>
+            <div class="hs-note">Trust level determines which shares are accessible</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trust model -->
+    <div>
+      <div style="font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 20px;">Trust Levels</div>
+      <div class="trust-grid" style="grid-template-columns: 1fr; gap: 3px;">
+        <div class="trust-card">
+          <div class="trust-level trust-level-owner">Owner</div>
+          <div class="trust-title">Auto-Trust</div>
+          <div class="trust-desc">Nodes sharing the same owner passphrase hash auto-connect. Full access to all shares. Zero manual configuration.</div>
+          <div class="trust-badge trust-badge-owner">same ownerKeyHash</div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-level trust-level-trusted">Trusted</div>
+          <div class="trust-title">Manual Approve</div>
+          <div class="trust-desc">Cross-owner nodes approved via <span style="font-family: var(--mono); color: var(--pink); font-size: 11px;">syncmesh trust</span>. Access limited to explicitly targeted shares only.</div>
+          <div class="trust-badge trust-badge-trusted">syncmesh trust &lt;node&gt;</div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-level trust-level-unknown">Unknown</div>
+          <div class="trust-title">No Access</div>
+          <div class="trust-desc">Discovered nodes that haven't been approved. Handshake may succeed but all share requests return empty.</div>
+          <div class="trust-badge trust-badge-unknown">read-only discovery</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PORTS ═══ -->
+<section class="section proto-section" id="ports">
+  <div class="section-header">
+    <div class="section-num">03 — Protocol</div>
+    <div class="section-title">PORT MAP</div>
+    <div class="section-title-lo">Service Endpoints</div>
+  </div>
+
+  <div class="proto-grid">
+    <div>
+      <table class="proto-table">
+        <thead>
+          <tr>
+            <th>Port</th>
+            <th>Protocol</th>
+            <th>Service</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="port-num">7699</div></td>
+            <td><div class="port-proto">UDP</div></td>
+            <td><div class="port-desc">LAN discovery broadcast. Nodes announce every 15s to 255.255.255.255.</div></td>
+          </tr>
+          <tr>
+            <td><div class="port-num">7700</div></td>
+            <td><div class="port-proto">HTTP</div></td>
+            <td><div class="port-desc">IPC server. CLI and web UI commands. Loopback only.</div></td>
+          </tr>
+          <tr>
+            <td><div class="port-num">7701</div></td>
+            <td><div class="port-proto">HTTP</div></td>
+            <td><div class="port-desc">Web UI static server. Serves Svelte 5 dashboard. Loopback only.</div></td>
+          </tr>
+          <tr>
+            <td><div class="port-num">7702</div></td>
+            <td><div class="port-proto">WS</div></td>
+            <td><div class="port-desc">Peer WebSocket server. Network-accessible. Full Ed25519 auth required.</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- WS Message types -->
+    <div>
+      <div style="font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; margin-bottom: 16px;">WebSocket Message Types</div>
+      <div style="display: flex; flex-direction: column; gap: 3px;">
+        <div style="background: var(--bg0); border: 1px solid rgba(255,255,255,0.04); padding: 10px 14px; display: flex; gap: 16px; align-items: center;">
+          <span style="font-family: var(--mono); font-size: 10px; color: var(--pink); width: 140px; flex-shrink: 0;">HELLO / CHALLENGE</span>
+          <span style="font-size: 11px; color: var(--muted);">Auth handshake initiation</span>
+        </div>
+        <div style="background: var(--bg0); border: 1px solid rgba(255,255,255,0.04); padding: 10px 14px; display: flex; gap: 16px; align-items: center;">
+          <span style="font-family: var(--mono); font-size: 10px; color: var(--pink); width: 140px; flex-shrink: 0;">RESPONSE / ACCEPTED</span>
+          <span style="font-size: 11px; color: var(--muted);">Challenge completion</span>
+        </div>
+        <div style="background: var(--bg0); border: 1px solid rgba(255,255,255,0.04); padding: 10px 14px; display: flex; gap: 16px; align-items: center;">
+          <span style="font-family: var(--mono); font-size: 10px; color: #b060ff; width: 140px; flex-shrink: 0;">MANIFEST_REQUEST</span>
+          <span style="font-size: 11px; color: var(--muted);">Request share file list</span>
+        </div>
+        <div style="background: var(--bg0); border: 1px solid rgba(255,255,255,0.04); padding: 10px 14px; display: flex; gap: 16px; align-items: center;">
+          <span style="font-family: var(--mono); font-size: 10px; color: #b060ff; width: 140px; flex-shrink: 0;">MANIFEST</span>
+          <span style="font-size: 11px; color: var(--muted);">SHA-256 file tree response</span>
+        </div>
+        <div style="background: var(--bg0); border: 1px solid rgba(255,255,255,0.04); padding: 10px 14px; display: flex; gap: 16px; align-items: center;">
+          <span style="font-family: var(--mono); font-size: 10px; color: #b060ff; width: 140px; flex-shrink: 0;">FILE_REQUEST</span>
+          <span style="font-size: 11px; color: var(--muted);">Request specific file</span>
+        </div>
+        <div style="background: var(--bg0); border: 1px solid rgba(255,255,255,0.04); padding: 10px 14px; display: flex; gap: 16px; align-items: center;">
+          <span style="font-family: var(--mono); font-size: 10px; color: #b060ff; width: 140px; flex-shrink: 0;">FILE_CHUNK</span>
+          <span style="font-size: 11px; color: var(--muted);">64KB base64 chunk stream</span>
+        </div>
+        <div style="background: var(--bg0); border: 1px solid rgba(255,255,255,0.04); padding: 10px 14px; display: flex; gap: 16px; align-items: center;">
+          <span style="font-family: var(--mono); font-size: 10px; color: var(--muted); width: 140px; flex-shrink: 0;">PING / PONG</span>
+          <span style="font-size: 11px; color: var(--muted);">30s keepalive</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CLI ═══ -->
+<section class="section cli-section" id="cli">
+  <div class="ghost-num" style="font-size: 200px; right: -20px; bottom: -50px;">004</div>
+  <div class="section-header">
+    <div class="section-num">04 — Interface</div>
+    <div class="section-title">COMMAND</div>
+    <div class="section-title-lo">Line Reference</div>
+  </div>
+
+  <div class="cli-grid">
+    <div class="cli-group">
+      <div class="cli-group-label">Setup</div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> init</div>
+        <div class="cmd-comment">keygen · db · ~/syncs/</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> start <span class="cmd-flag">[-d]</span></div>
+        <div class="cmd-comment">daemon + UI + peers</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> status</div>
+        <div class="cmd-comment">daemon health check</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> ui</div>
+        <div class="cmd-comment">open localhost:7701</div>
+      </div>
+    </div>
+
+    <div class="cli-group">
+      <div class="cli-group-label">Nodes</div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> nodes</div>
+        <div class="cmd-comment">list all known nodes</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> nodes <span class="cmd-flag">--lan</span></div>
+        <div class="cmd-comment">LAN-discovered only</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> trust <span class="cmd-arg">&lt;name&gt;</span></div>
+        <div class="cmd-comment">manually approve node</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> forget <span class="cmd-arg">&lt;name&gt;</span></div>
+        <div class="cmd-comment">remove from db</div>
+      </div>
+    </div>
+
+    <div class="cli-group">
+      <div class="cli-group-label">Shares</div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> shares</div>
+        <div class="cmd-comment">list active shares</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> share <span class="cmd-arg">&lt;path&gt;</span> <span class="cmd-flag">[-n name]</span></div>
+        <div class="cmd-comment">register share</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> unshare <span class="cmd-arg">&lt;name&gt;</span></div>
+        <div class="cmd-comment">remove share</div>
+      </div>
+    </div>
+
+    <div class="cli-group">
+      <div class="cli-group-label">Sync</div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> sync</div>
+        <div class="cmd-comment">sync all trusted peers</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> sync <span class="cmd-arg">&lt;node&gt;</span></div>
+        <div class="cmd-comment">target one peer</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> pull <span class="cmd-arg">&lt;node&gt; &lt;share&gt;</span></div>
+        <div class="cmd-comment">pull specific share</div>
+      </div>
+      <div class="cli-cmd">
+        <div class="cmd-text"><span class="cmd-name">syncmesh</span> config set <span class="cmd-arg">&lt;k&gt; &lt;v&gt;</span></div>
+        <div class="cmd-comment">relay · name · ports</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-logo">SYNC<span>MESH</span></div>
+  <div class="footer-line">syncmesh.rastacamp.com &nbsp;·&nbsp; Bun · TypeScript · SQLite · Ed25519</div>
+  <div class="footer-line">© 2026 RastaCamp</div>
+</footer>
+
+</body>
+</html>

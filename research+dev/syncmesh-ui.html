@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNCMESH — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Barlow:wght@300;400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg0:    #0b0713;
+  --bg1:    #110d1f;
+  --bg2:    #160f28;
+  --bg3:    #1e1230;
+  --bg4:    #241540;
+  --purple: #3d1060;
+  --violet: #6b1fa8;
+  --pink:   #ff0080;
+  --pink2:  #ff4db3;
+  --pink3:  rgba(255,0,128,0.15);
+  --violet2: #b060ff;
+  --white:  #ffffff;
+  --off:    #c8b8e0;
+  --muted:  #7a6a90;
+  --dim:    #3d2d55;
+  --dim2:   #2a1d40;
+  --mono:   'Share Tech Mono', monospace;
+  --cond:   'Barlow Condensed', sans-serif;
+  --body:   'Barlow', sans-serif;
+  --border: rgba(255,255,255,0.06);
+  --border-p: rgba(176,96,255,0.2);
+  --border-pk: rgba(255,0,128,0.25);
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg0);
+  color: var(--white);
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  height: 48px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  gap: 0;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 50;
+}
+
+.topbar-logo {
+  font-family: var(--cond);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 20px;
+  border-right: 1px solid var(--border);
+  margin-right: 0;
+}
+
+.logo-hex { color: var(--pink); filter: drop-shadow(0 0 4px var(--pink)); }
+
+.topbar-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-right: 1px solid var(--border);
+}
+
+.node-pulse {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; box-shadow: 0 0 8px var(--pink); }
+  50% { opacity:0.4; box-shadow: 0 0 2px var(--pink); }
+}
+
+.node-name {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--white);
+}
+
+.node-id {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.topbar-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  padding: 0 14px;
+  border-left: 1px solid var(--border);
+}
+
+.topbar-stat .val {
+  color: var(--white);
+  font-size: 12px;
+}
+
+.topbar-stat .val.pink { color: var(--pink); }
+.topbar-stat .val.violet { color: var(--violet2); }
+
+.sync-btn {
+  background: var(--pink3);
+  border: 1px solid var(--border-pk);
+  color: var(--pink);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 10px rgba(255,0,128,0.1);
+}
+
+.sync-btn:hover {
+  background: rgba(255,0,128,0.25);
+  box-shadow: 0 0 20px rgba(255,0,128,0.3);
+}
+
+.sync-btn.syncing { animation: syncPulse 1s ease-in-out infinite; }
+
+@keyframes syncPulse {
+  0%,100% { box-shadow: 0 0 10px rgba(255,0,128,0.2); }
+  50% { box-shadow: 0 0 28px rgba(255,0,128,0.6); }
+}
+
+/* ── SHELL ── */
+.shell {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 200px;
+  flex-shrink: 0;
+  background: var(--bg1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Pink right edge on sidebar */
+.sidebar::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, var(--pink), transparent);
+  opacity: 0.15;
+}
+
+.nav-section-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 16px 16px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  transition: all 0.15s;
+  position: relative;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.nav-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.nav-item:hover { color: var(--off); background: rgba(255,255,255,0.02); }
+
+.nav-item.active {
+  color: var(--white);
+  background: rgba(255,0,128,0.06);
+}
+
+.nav-item.active::before { opacity: 1; }
+
+.nav-icon {
+  width: 14px; height: 14px;
+  flex-shrink: 0;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.nav-item.active .nav-icon { opacity: 1; color: var(--pink); }
+
+.nav-badge {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 9px;
+  background: var(--bg3);
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  padding: 1px 5px;
+  border-radius: 2px;
+}
+
+.nav-item.active .nav-badge {
+  background: rgba(255,0,128,0.1);
+  border-color: rgba(255,0,128,0.3);
+  color: var(--pink);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.version-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+}
+
+/* ── MAIN ── */
+main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg0);
+  position: relative;
+}
+
+main::-webkit-scrollbar { width: 4px; }
+main::-webkit-scrollbar-track { background: var(--bg1); }
+main::-webkit-scrollbar-thumb { background: var(--dim); border-radius: 2px; }
+
+/* Subtle grid bg */
+main::before {
+  content: '';
+  position: fixed;
+  inset: 48px 0 0 200px;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── PAGE SYSTEM ── */
+.page { display: none; padding: 28px 28px 40px; position: relative; z-index: 1; animation: pageIn 0.25s ease; }
+.page.active { display: block; }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-title-block {}
+
+.page-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--pink);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-eyebrow::before { content: ''; width: 16px; height: 1px; background: var(--pink); }
+
+.page-title {
+  font-family: var(--cond);
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  line-height: 1;
+}
+
+/* ── STAT CARDS ── */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--pink), transparent);
+  opacity: 0.2;
+}
+
+.stat-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.stat-value {
+  font-family: var(--cond);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--white);
+  letter-spacing: 0.05em;
+}
+
+.stat-value .unit {
+  font-size: 16px;
+  color: var(--pink);
+  font-weight: 400;
+}
+
+.stat-value.green { color: #50ff90; }
+.stat-value.violet { color: var(--violet2); }
+.stat-value.pink { color: var(--pink); }
+
+.stat-sub {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ── PANELS ── */
+.panel-row {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 3px;
+}
+
+.panel-row-2 { grid-template-columns: 1fr 1fr; }
+.panel-row-3 { grid-template-columns: 2fr 1fr; }
+
+.panel {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  font-family: var(--cond);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--off);
+}
+
+.panel-action {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pink);
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: color 0.15s;
+}
+
+.panel-action:hover { color: var(--pink2); }
+
+/* ── TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; }
+
+.data-table thead th {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 8px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+}
+
+.data-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.12s;
+  cursor: pointer;
+}
+
+.data-table tbody tr:last-child { border-bottom: none; }
+.data-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+.data-table td { padding: 11px 16px; vertical-align: middle; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 2px;
+  border: 1px solid;
+}
+
+.badge-online { color: #50ff90; border-color: rgba(80,255,144,0.3); background: rgba(80,255,144,0.06); }
+.badge-offline { color: var(--muted); border-color: var(--dim); background: transparent; }
+.badge-owner { color: var(--pink); border-color: rgba(255,0,128,0.3); background: rgba(255,0,128,0.06); }
+.badge-trusted { color: var(--violet2); border-color: rgba(176,96,255,0.3); background: rgba(176,96,255,0.06); }
+.badge-syncing { color: #ffcc00; border-color: rgba(255,204,0,0.3); background: rgba(255,204,0,0.06); animation: syncPulse 1.5s ease infinite; }
+.badge-idle { color: var(--muted); border-color: var(--dim); background: transparent; }
+.badge-folder { color: var(--violet2); border-color: rgba(176,96,255,0.3); background: rgba(176,96,255,0.06); }
+.badge-file { color: var(--pink2); border-color: rgba(255,77,179,0.3); background: rgba(255,77,179,0.06); }
+
+.badge-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ── CELL TYPES ── */
+.cell-name { font-family: var(--body); font-size: 13px; color: var(--white); font-weight: 500; }
+.cell-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 2px; }
+.cell-mono { font-family: var(--mono); font-size: 11px; color: var(--off); }
+.cell-dim { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+/* ── ROW ACTIONS ── */
+.row-actions { display: flex; gap: 6px; opacity: 0; transition: opacity 0.15s; }
+tr:hover .row-actions { opacity: 1; }
+
+.row-btn {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border: 1px solid;
+  cursor: pointer;
+  background: transparent;
+  transition: all 0.15s;
+}
+
+.row-btn-sync { color: var(--pink); border-color: rgba(255,0,128,0.3); }
+.row-btn-sync:hover { background: rgba(255,0,128,0.1); }
+.row-btn-trust { color: var(--violet2); border-color: rgba(176,96,255,0.3); }
+.row-btn-trust:hover { background: rgba(176,96,255,0.1); }
+.row-btn-del { color: var(--muted); border-color: var(--dim); }
+.row-btn-del:hover { color: var(--pink); border-color: rgba(255,0,128,0.3); }
+
+/* ── ACTIVITY FEED ── */
+.activity-feed { padding: 8px 0; }
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.12s;
+}
+
+.activity-item:hover { background: rgba(255,255,255,0.02); }
+.activity-item:last-child { border-bottom: none; }
+
+.activity-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.dot-sync { background: var(--pink); box-shadow: 0 0 6px var(--pink); }
+.dot-connect { background: var(--violet2); box-shadow: 0 0 6px var(--violet2); }
+.dot-discover { background: #50ff90; box-shadow: 0 0 6px #50ff90; }
+.dot-warn { background: #ffcc00; }
+.dot-error { background: #ff4444; }
+
+.activity-text { flex: 1; }
+.activity-main { font-size: 12px; color: var(--off); line-height: 1.4; }
+.activity-main span { color: var(--pink); font-family: var(--mono); font-size: 11px; }
+.activity-time { font-family: var(--mono); font-size: 9px; color: var(--dim); margin-top: 2px; }
+
+/* ── PROGRESS BARS ── */
+.progress-wrap { padding: 4px 0; }
+.progress-label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.progress-label span { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.progress-label strong { font-family: var(--mono); font-size: 9px; color: var(--off); }
+.progress-track { height: 2px; background: var(--bg3); border-radius: 1px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 1px; transition: width 1s ease; }
+.fill-pink { background: linear-gradient(90deg, var(--violet2), var(--pink)); box-shadow: 0 0 4px var(--pink); }
+.fill-violet { background: linear-gradient(90deg, var(--purple), var(--violet2)); }
+.fill-green { background: #50ff90; }
+
+/* ── NODE MAP MINI ── */
+.node-map {
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── INPUT FIELDS ── */
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
+.field-group { display: flex; flex-direction: column; gap: 5px; }
+
+.field-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.field-input {
+  background: var(--bg2);
+  border: 1px solid var(--dim);
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+.field-input:focus { border-color: var(--pink); box-shadow: 0 0 8px rgba(255,0,128,0.1); }
+.field-input::placeholder { color: var(--dim); }
+
+.field-select {
+  background: var(--bg2);
+  border: 1px solid var(--dim);
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 8px 12px;
+  outline: none;
+  width: 100%;
+  cursor: pointer;
+}
+
+.field-select option { background: var(--bg1); }
+
+.form-actions { padding: 0 16px 16px; display: flex; gap: 8px; }
+
+.btn-pk {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: rgba(255,0,128,0.12);
+  border: 1px solid rgba(255,0,128,0.35);
+  color: var(--pink);
+  padding: 9px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-pk:hover { background: rgba(255,0,128,0.22); box-shadow: 0 0 16px rgba(255,0,128,0.2); }
+
+.btn-ghost {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  padding: 9px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-ghost:hover { color: var(--off); border-color: var(--muted); }
+
+/* ── BROWSE ── */
+.file-tree { padding: 8px; }
+
+.file-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background 0.12s;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--off);
+}
+
+.file-node:hover { background: rgba(255,255,255,0.03); }
+
+.file-node.dir { color: var(--violet2); }
+.file-node.indent-1 { padding-left: 28px; }
+.file-node.indent-2 { padding-left: 46px; }
+
+.file-icon { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.7; }
+.file-size { margin-left: auto; font-size: 9px; color: var(--dim); }
+.file-date { font-size: 9px; color: var(--dim); margin-left: 12px; }
+
+/* ── SETTINGS ROWS ── */
+.setting-row {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  gap: 16px;
+}
+
+.setting-row:last-child { border-bottom: none; }
+.setting-label { flex: 1; }
+.setting-name { font-size: 13px; color: var(--white); margin-bottom: 2px; }
+.setting-desc { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.setting-val {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--off);
+  background: var(--bg2);
+  border: 1px solid var(--dim);
+  padding: 6px 12px;
+  min-width: 200px;
+  cursor: text;
+  transition: border-color 0.15s;
+}
+.setting-val:focus { outline: none; border-color: var(--pink); }
+
+/* ── TOGGLE ── */
+.toggle {
+  width: 36px; height: 20px;
+  background: var(--bg3);
+  border: 1px solid var(--dim);
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.toggle.on { background: rgba(255,0,128,0.2); border-color: rgba(255,0,128,0.5); box-shadow: 0 0 8px rgba(255,0,128,0.2); }
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  left: 3px; top: 3px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: all 0.2s;
+}
+
+.toggle.on::after { left: 19px; background: var(--pink); box-shadow: 0 0 6px var(--pink); }
+
+/* ── SHARE DETAIL ── */
+.share-targets {
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.target-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--violet2);
+  background: rgba(176,96,255,0.06);
+  border: 1px solid rgba(176,96,255,0.2);
+  padding: 4px 10px;
+}
+
+.target-chip .chip-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--violet2);
+}
+
+/* ── MINI SPARKLINE ── */
+.sparkline { display: flex; align-items: flex-end; gap: 2px; height: 24px; }
+.spark-bar {
+  width: 3px;
+  background: var(--pink);
+  opacity: 0.6;
+  border-radius: 1px;
+  transition: height 0.3s ease;
+}
+
+/* ── NOTIFICATION TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg2);
+  border: 1px solid var(--border-pk);
+  border-left: 2px solid var(--pink);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 200;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--off);
+  opacity: 0;
+  transform: translateX(20px);
+  transition: all 0.3s ease;
+  pointer-events: none;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5), 0 0 20px rgba(255,0,128,0.1);
+}
+
+.toast.show { opacity: 1; transform: translateX(0); }
+.toast-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 8px var(--pink); }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <svg class="logo-hex" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 2L22 7v10L12 22 2 17V7z"/>
+    </svg>
+    SYNCMESH
+  </div>
+
+  <div class="topbar-node">
+    <div class="node-pulse"></div>
+    <div>
+      <div class="node-name">leerie-mbp</div>
+      <div class="node-id">a4f2c9d1...</div>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="topbar-stat">PEERS &nbsp;<span class="val pink">3</span></div>
+    <div class="topbar-stat">SHARES &nbsp;<span class="val violet">5</span></div>
+    <div class="topbar-stat">STATUS &nbsp;<span class="val green" id="status-val">IDLE</span></div>
+    <button class="sync-btn" id="sync-btn" onclick="triggerSync()">↺ &nbsp;SYNC ALL</button>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div style="height:8px"></div>
+
+    <div class="nav-section-label">Monitor</div>
+    <button class="nav-item active" onclick="navigate('dashboard', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+
+    <div class="nav-section-label">Network</div>
+    <button class="nav-item" onclick="navigate('nodes', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><line x1="6" y1="6" x2="10" y2="10"/><line x1="18" y1="6" x2="14" y2="10"/><line x1="6" y1="18" x2="10" y2="14"/><line x1="18" y1="18" x2="14" y2="14"/></svg>
+      Nodes
+      <span class="nav-badge">3</span>
+    </button>
+
+    <div class="nav-section-label">Files</div>
+    <button class="nav-item" onclick="navigate('shares', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+      Shares
+      <span class="nav-badge">5</span>
+    </button>
+    <button class="nav-item" onclick="navigate('browse', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Browse
+    </button>
+
+    <div class="nav-section-label">System</div>
+    <button class="nav-item" onclick="navigate('settings', this)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="version-tag">v0.1.0 · bun 1.1</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-eyebrow">Overview</div>
+          <div class="page-title">Dashboard</div>
+        </div>
+        <div style="font-family:var(--mono); font-size:9px; color:var(--dim);">Last sync: <span style="color:var(--muted)">2m ago</span></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-label">Peers Online</div>
+          <div class="stat-value pink">3<span class="unit">/5</span></div>
+          <div class="stat-sub">2 owner · 1 trusted</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Shares</div>
+          <div class="stat-value violet">5</div>
+          <div class="stat-sub">4 folder · 1 file</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Transferred Today</div>
+          <div class="stat-value">2.4<span class="unit">GB</span></div>
+          <div class="stat-sub">↑ 890MB · ↓ 1.5GB</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sync Status</div>
+          <div class="stat-value green">IDLE</div>
+          <div class="stat-sub">all peers current</div>
+        </div>
+      </div>
+
+      <div class="panel-row panel-row-3">
+        <!-- Connected Peers -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Connected Peers</div>
+            <button class="panel-action" onclick="navigate('nodes', document.querySelector('[onclick*=nodes]'))">View All →</button>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Node</th><th>Trust</th><th>Last Sync</th><th>Transfer</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="cell-name">leerie-desktop</div><div class="cell-sub">192.168.1.42:7702</div></td>
+                <td><span class="badge badge-owner"><span class="badge-dot"></span>Owner</span></td>
+                <td><span class="cell-mono">just now</span></td>
+                <td>
+                  <div class="sparkline" id="spark1"></div>
+                </td>
+                <td><div class="row-actions"><button class="row-btn row-btn-sync" onclick="triggerSync()">Sync</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="cell-name">leerie-server</div><div class="cell-sub">192.168.1.100:7702</div></td>
+                <td><span class="badge badge-owner"><span class="badge-dot"></span>Owner</span></td>
+                <td><span class="cell-mono">2m ago</span></td>
+                <td>
+                  <div class="sparkline" id="spark2"></div>
+                </td>
+                <td><div class="row-actions"><button class="row-btn row-btn-sync" onclick="triggerSync()">Sync</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="cell-name">collab-node</div><div class="cell-sub">89.44.21.7:7702</div></td>
+                <td><span class="badge badge-trusted"><span class="badge-dot"></span>Trusted</span></td>
+                <td><span class="cell-mono">18m ago</span></td>
+                <td>
+                  <div class="sparkline" id="spark3"></div>
+                </td>
+                <td><div class="row-actions"><button class="row-btn row-btn-sync" onclick="triggerSync()">Sync</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Activity -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Activity</div>
+            <span style="font-family:var(--mono);font-size:9px;color:var(--dim)">LIVE</span>
+          </div>
+          <div class="activity-feed" id="activity-feed">
+            <div class="activity-item">
+              <div class="activity-dot dot-sync"></div>
+              <div class="activity-text">
+                <div class="activity-main">Synced <span>projects/</span> → leerie-desktop</div>
+                <div class="activity-time">just now · 3 files · 240KB</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot dot-connect"></div>
+              <div class="activity-text">
+                <div class="activity-main">Connected to <span>leerie-server</span></div>
+                <div class="activity-time">2m ago · Ed25519 handshake</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot dot-discover"></div>
+              <div class="activity-text">
+                <div class="activity-main">Discovered <span>collab-node</span> via relay</div>
+                <div class="activity-time">18m ago · syncmesh.rastacamp.com</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot dot-sync"></div>
+              <div class="activity-text">
+                <div class="activity-main">Received <span>design-assets/</span> from leerie-desktop</div>
+                <div class="activity-time">34m ago · 1.2GB · 847 files</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot dot-warn"></div>
+              <div class="activity-text">
+                <div class="activity-main">leerie-travel went offline</div>
+                <div class="activity-time">2h ago · last seen 192.168.10.5</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Share status row -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Share Sync Status</div>
+          <button class="panel-action" onclick="navigate('shares', document.querySelector('[onclick*=shares]'))">Manage →</button>
+        </div>
+        <div style="padding: 16px; display:flex; flex-direction:column; gap:12px;">
+          <div class="progress-wrap">
+            <div class="progress-label"><span>projects/</span><strong>current · 2 peers</strong></div>
+            <div class="progress-track"><div class="progress-fill fill-pink" style="width:100%"></div></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>design-assets/</span><strong>syncing · 1.2GB</strong></div>
+            <div class="progress-track"><div class="progress-fill fill-violet" style="width:73%" id="sync-prog"></div></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>notes/</span><strong>current · 3 peers</strong></div>
+            <div class="progress-track"><div class="progress-fill fill-green" style="width:100%"></div></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>fonts/</span><strong>pending · 0 peers online</strong></div>
+            <div class="progress-track"><div class="progress-fill fill-pink" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ NODES ═══ -->
+    <div class="page" id="page-nodes">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-eyebrow">Network</div>
+          <div class="page-title">Nodes</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-ghost">↺ Refresh</button>
+        </div>
+      </div>
+
+      <!-- Node map SVG -->
+      <div class="panel" style="margin-bottom:3px;">
+        <div class="panel-head"><div class="panel-title">Network Map</div><span style="font-family:var(--mono);font-size:9px;color:var(--dim)">UDP :7699 · WS :7702</span></div>
+        <div class="node-map">
+          <svg width="600" height="180" viewBox="0 0 600 180" fill="none">
+            <!-- This node center -->
+            <circle cx="300" cy="90" r="36" fill="rgba(255,0,128,0.08)" stroke="rgba(255,0,128,0.5)" stroke-width="1.5"/>
+            <circle cx="300" cy="90" r="8" fill="var(--pink)" style="filter:drop-shadow(0 0 8px var(--pink))"/>
+            <text x="300" y="140" text-anchor="middle" font-family="'Share Tech Mono'" font-size="9" fill="rgba(255,0,128,0.8)">leerie-mbp</text>
+            <text x="300" y="152" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.4)">THIS NODE</text>
+            <!-- Broadcast ring -->
+            <circle cx="300" cy="90" r="56" stroke="rgba(255,0,128,0.1)" stroke-width="1" stroke-dasharray="3 4"/>
+
+            <!-- leerie-desktop -->
+            <line x1="264" y1="90" x2="136" y2="70" stroke="rgba(176,96,255,0.4)" stroke-width="1.2"/>
+            <circle cx="100" cy="65" r="24" fill="rgba(109,31,168,0.12)" stroke="rgba(176,96,255,0.5)" stroke-width="1.2"/>
+            <circle cx="100" cy="65" r="5" fill="var(--violet2)"/>
+            <text x="100" y="102" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="rgba(176,96,255,0.7)">leerie-desktop</text>
+            <text x="100" y="113" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.35)">OWNER · LAN</text>
+
+            <!-- leerie-server -->
+            <line x1="264" y1="90" x2="136" y2="118" stroke="rgba(176,96,255,0.4)" stroke-width="1.2"/>
+            <circle cx="100" cy="122" r="24" fill="rgba(109,31,168,0.12)" stroke="rgba(176,96,255,0.5)" stroke-width="1.2"/>
+            <circle cx="100" cy="122" r="5" fill="var(--violet2)"/>
+            <text x="100" y="159" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="rgba(176,96,255,0.7)">leerie-server</text>
+            <text x="100" y="170" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.35)">OWNER · LAN</text>
+
+            <!-- collab-node (internet) -->
+            <line x1="336" y1="90" x2="460" y2="65" stroke="rgba(176,96,255,0.3)" stroke-width="1" stroke-dasharray="4 3"/>
+            <circle cx="495" cy="58" r="24" fill="rgba(61,16,96,0.15)" stroke="rgba(176,96,255,0.3)" stroke-width="1"/>
+            <circle cx="495" cy="58" r="5" fill="rgba(176,96,255,0.6)"/>
+            <text x="495" y="94" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="rgba(176,96,255,0.5)">collab-node</text>
+            <text x="495" y="105" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.25)">TRUSTED · WAN</text>
+
+            <!-- leerie-travel (offline) -->
+            <line x1="336" y1="90" x2="460" y2="120" stroke="rgba(61,29,80,0.4)" stroke-width="1" stroke-dasharray="3 4"/>
+            <circle cx="495" cy="126" r="24" fill="rgba(30,10,50,0.3)" stroke="rgba(80,60,100,0.3)" stroke-width="1"/>
+            <circle cx="495" cy="126" r="5" fill="rgba(100,80,120,0.4)"/>
+            <text x="495" y="162" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="rgba(100,80,120,0.5)">leerie-travel</text>
+            <text x="495" y="173" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(80,60,100,0.3)">OWNER · OFFLINE</text>
+
+            <!-- Relay at top -->
+            <line x1="300" y1="54" x2="300" y2="24" stroke="rgba(255,0,128,0.2)" stroke-width="1" stroke-dasharray="3 3"/>
+            <rect x="240" y="6" width="120" height="18" rx="1" fill="rgba(255,0,128,0.06)" stroke="rgba(255,0,128,0.25)" stroke-width="1"/>
+            <text x="300" y="19" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.5)" letter-spacing="1">RELAY · rastacamp.com</text>
+
+            <!-- Legend -->
+            <text x="10" y="178" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.4)">── direct WS</text>
+            <text x="90" y="178" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.3)">╌╌ relay/WAN</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">All Nodes</div>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--muted)">5 known · 3 online</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Node</th><th>Status</th><th>Trust</th><th>Address</th><th>Last Seen</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="cell-name">leerie-desktop</div><div class="cell-sub">ed25519: 8f3a...</div></td>
+              <td><span class="badge badge-online"><span class="badge-dot"></span>Online</span></td>
+              <td><span class="badge badge-owner">Owner</span></td>
+              <td><span class="cell-mono">192.168.1.42</span></td>
+              <td><span class="cell-dim">just now</span></td>
+              <td><div class="row-actions"><button class="row-btn row-btn-sync" onclick="triggerSync()">Sync</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="cell-name">leerie-server</div><div class="cell-sub">ed25519: c2b7...</div></td>
+              <td><span class="badge badge-online"><span class="badge-dot"></span>Online</span></td>
+              <td><span class="badge badge-owner">Owner</span></td>
+              <td><span class="cell-mono">192.168.1.100</span></td>
+              <td><span class="cell-dim">2m ago</span></td>
+              <td><div class="row-actions"><button class="row-btn row-btn-sync" onclick="triggerSync()">Sync</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="cell-name">collab-node</div><div class="cell-sub">ed25519: 91fe...</div></td>
+              <td><span class="badge badge-online"><span class="badge-dot"></span>Online</span></td>
+              <td><span class="badge badge-trusted">Trusted</span></td>
+              <td><span class="cell-mono">89.44.21.7</span></td>
+              <td><span class="cell-dim">18m ago</span></td>
+              <td><div class="row-actions"><button class="row-btn row-btn-sync" onclick="triggerSync()">Sync</button><button class="row-btn row-btn-del">Remove</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="cell-name">leerie-travel</div><div class="cell-sub">ed25519: 4d08...</div></td>
+              <td><span class="badge badge-offline">Offline</span></td>
+              <td><span class="badge badge-owner">Owner</span></td>
+              <td><span class="cell-mono">192.168.10.5</span></td>
+              <td><span class="cell-dim">2h ago</span></td>
+              <td><div class="row-actions"></div></td>
+            </tr>
+            <tr>
+              <td><div class="cell-name">unknown-node</div><div class="cell-sub">ed25519: 77aa...</div></td>
+              <td><span class="badge badge-online"><span class="badge-dot"></span>Online</span></td>
+              <td><span class="badge badge-idle">Unknown</span></td>
+              <td><span class="cell-mono">192.168.1.55</span></td>
+              <td><span class="cell-dim">4m ago</span></td>
+              <td><div class="row-actions"><button class="row-btn row-btn-trust" onclick="showToast('Node trusted')">Trust</button><button class="row-btn row-btn-del">Ignore</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ SHARES ═══ -->
+    <div class="page" id="page-shares">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-eyebrow">Files</div>
+          <div class="page-title">Shares</div>
+        </div>
+      </div>
+
+      <!-- Add share form -->
+      <div class="panel" style="margin-bottom:3px;">
+        <div class="panel-head"><div class="panel-title">New Share</div></div>
+        <div class="field-row">
+          <div class="field-group" style="grid-column: 1/-1;">
+            <label class="field-label">Local Path</label>
+            <input class="field-input" type="text" placeholder="/Users/leerie/Documents/projects" id="share-path">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Share Name</label>
+            <input class="field-input" type="text" placeholder="projects (auto from folder name)">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Target Nodes</label>
+            <select class="field-select">
+              <option>All owner nodes (default)</option>
+              <option>Select specific nodes...</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-pk" onclick="showToast('Share registered')">+ Add Share</button>
+          <button class="btn-ghost">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Shares list -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Active Shares</div>
+          <span style="font-family:var(--mono);font-size:9px;color:var(--muted)">5 shares</span>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Type</th><th>Local Path</th><th>Targets</th><th>Last Sync</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="cell-name">projects</div></td>
+              <td><span class="badge badge-folder">Folder</span></td>
+              <td><span class="cell-mono" style="font-size:10px">~/Documents/projects</span></td>
+              <td>
+                <div class="share-targets" style="padding:0;gap:4px;display:flex;flex-wrap:wrap;">
+                  <span class="target-chip"><span class="chip-dot"></span>desktop</span>
+                  <span class="target-chip"><span class="chip-dot"></span>server</span>
+                </div>
+              </td>
+              <td><span class="cell-dim">just now</span></td>
+              <td><span class="badge badge-online">Current</span></td>
+              <td><div class="row-actions"><button class="row-btn row-btn-sync" onclick="triggerSync()">Sync</button><button class="row-btn row-btn-del">Remove</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="cell-name">design-assets</div></td>
+              <td><span class="badge badge-folder">Folder</span></td>
+              <td><span class="cell-mono" style="font-size:10px">~/Design/assets</span></td>
+              <td>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                  <span class="target-chip"><span class="chip-dot"></span>desktop</span>
+                </div>
+              </td>
+              <td><span class="cell-dim">syncing</span></td>
+              <td><span class="badge badge-syncing">Syncing</span></td>
+              <td><div class="row-actions"><button class="row-btn row-btn-del">Remove</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="cell-name">notes</div></td>
+              <td><span class="badge badge-folder">Folder</span></td>
+              <td><span class="cell-mono" style="font-size:10px">~/Notes</span></td>
+              <td>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                  <span class="target-chip"><span class="chip-dot"></span>desktop</span>
+                  <span class="target-chip"><span class="chip-dot"></span>server</span>
+                  <span class="target-chip"><span class="chip-dot"></span>collab</span>
+                </div>
+              </td>
+              <td><span class="cell-dim">5m ago</span></td>
+              <td><span class="badge badge-online">Current</span></td>
+              <td><div class="row-actions"><button class="row-btn row-btn-sync" onclick="triggerSync()">Sync</button><button class="row-btn row-btn-del">Remove</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="cell-name">fonts</div></td>
+              <td><span class="badge badge-folder">Folder</span></td>
+              <td><span class="cell-mono" style="font-size:10px">~/Library/Fonts/custom</span></td>
+              <td>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                  <span class="target-chip" style="opacity:0.4;color:var(--muted)"><span class="chip-dot"></span>travel</span>
+                </div>
+              </td>
+              <td><span class="cell-dim">pending</span></td>
+              <td><span class="badge badge-idle">Pending</span></td>
+              <td><div class="row-actions"><button class="row-btn row-btn-del">Remove</button></div></td>
+            </tr>
+            <tr>
+              <td><div class="cell-name">syncmesh-spec.md</div></td>
+              <td><span class="badge badge-file">File</span></td>
+              <td><span class="cell-mono" style="font-size:10px">~/Documents/specs/syncmesh-spec.md</span></td>
+              <td>
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                  <span class="target-chip"><span class="chip-dot"></span>server</span>
+                </div>
+              </td>
+              <td><span class="cell-dim">1h ago</span></td>
+              <td><span class="badge badge-online">Current</span></td>
+              <td><div class="row-actions"><button class="row-btn row-btn-sync" onclick="triggerSync()">Sync</button><button class="row-btn row-btn-del">Remove</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ BROWSE ═══ -->
+    <div class="page" id="page-browse">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-eyebrow">~/syncs</div>
+          <div class="page-title">Browse</div>
+        </div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--dim)">3 nodes · 4.2GB</div>
+      </div>
+
+      <div class="panel-row panel-row-2">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">File Tree</div></div>
+          <div class="file-tree">
+            <!-- leerie-desktop -->
+            <div class="file-node dir" onclick="toggleDir(this)">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+              leerie-desktop/
+              <span class="file-size">2.1GB</span>
+            </div>
+            <div class="file-node dir indent-1">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+              projects/
+              <span class="file-size">840MB</span>
+            </div>
+            <div class="file-node indent-2">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+              syncmesh/
+              <span class="file-size">12MB</span>
+            </div>
+            <div class="file-node indent-2">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+              gang-star/
+              <span class="file-size">340MB</span>
+            </div>
+            <div class="file-node indent-2">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+              astra/
+              <span class="file-size">488MB</span>
+            </div>
+            <div class="file-node dir indent-1">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+              design-assets/
+              <span class="file-size">1.2GB</span>
+            </div>
+            <div class="file-node indent-2" style="color:var(--muted);font-style:italic;">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              syncing... 73%
+            </div>
+
+            <!-- leerie-server -->
+            <div class="file-node dir" style="margin-top:4px;">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+              leerie-server/
+              <span class="file-size">1.8GB</span>
+            </div>
+            <div class="file-node dir indent-1">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+              notes/
+              <span class="file-size">44MB</span>
+            </div>
+            <div class="file-node indent-2">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+              syncmesh-spec.md
+              <span class="file-size">28KB</span>
+              <span class="file-date">now</span>
+            </div>
+            <div class="file-node indent-2">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+              gang-star-lore.md
+              <span class="file-size">142KB</span>
+              <span class="file-date">1d</span>
+            </div>
+
+            <!-- collab-node -->
+            <div class="file-node dir" style="margin-top:4px;">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
+              collab-node/
+              <span class="file-size">280MB</span>
+            </div>
+            <div class="file-node indent-1">
+              <svg class="file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+              notes/
+              <span class="file-size">280MB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- File detail panel -->
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">File Detail</div></div>
+          <div style="padding:20px; display:flex; flex-direction:column; gap:14px;">
+            <div>
+              <div class="field-label" style="margin-bottom:6px;">Selected File</div>
+              <div style="font-family:var(--mono);font-size:12px;color:var(--pink)">syncmesh-spec.md</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <div class="field-label" style="margin-bottom:4px;">Source</div>
+                <div class="cell-mono">leerie-server</div>
+              </div>
+              <div>
+                <div class="field-label" style="margin-bottom:4px;">Size</div>
+                <div class="cell-mono">28.4 KB</div>
+              </div>
+              <div>
+                <div class="field-label" style="margin-bottom:4px;">Modified</div>
+                <div class="cell-mono">just now</div>
+              </div>
+              <div>
+                <div class="field-label" style="margin-bottom:4px;">SHA-256</div>
+                <div class="cell-mono" style="font-size:9px;color:var(--dim)">a4f2c9d1...</div>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:14px;">
+              <div class="field-label" style="margin-bottom:8px;">Sync State</div>
+              <div class="progress-wrap">
+                <div class="progress-label"><span>this file</span><strong>current</strong></div>
+                <div class="progress-track"><div class="progress-fill fill-pink" style="width:100%"></div></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <button class="btn-pk" style="font-size:9px;padding:7px 14px;" onclick="showToast('File copied to clipboard path')">Copy Path</button>
+              <button class="btn-ghost" style="font-size:9px;padding:7px 14px;">Open in Finder</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SETTINGS ═══ -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-title-block">
+          <div class="page-eyebrow">System</div>
+          <div class="page-title">Settings</div>
+        </div>
+        <button class="btn-pk" onclick="showToast('Settings saved')">Save Changes</button>
+      </div>
+
+      <div class="panel-row panel-row-2">
+        <!-- Node Identity -->
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Node Identity</div></div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Node Name</div>
+              <div class="setting-desc">Human-readable name for this machine</div>
+            </div>
+            <input class="setting-val" type="text" value="leerie-mbp">
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Node ID</div>
+              <div class="setting-desc">Permanent UUID — do not edit</div>
+            </div>
+            <div class="setting-val" style="color:var(--dim);font-size:10px;cursor:default">a4f2c9d1-8b3e-4f2a-9c7d-e1f0a2b3c4d5</div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Public Key</div>
+              <div class="setting-desc">Ed25519 — share with peers</div>
+            </div>
+            <div class="setting-val" style="color:var(--dim);font-size:10px;cursor:default">8f3ac9d1b2e7...</div>
+          </div>
+        </div>
+
+        <!-- Relay & Discovery -->
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Relay & Discovery</div></div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Relay URL</div>
+              <div class="setting-desc">Internet discovery server</div>
+            </div>
+            <input class="setting-val" type="text" value="https://syncmesh.rastacamp.com">
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Relay Registration</div>
+              <div class="setting-desc">Register this node with relay on startup</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">LAN Discovery</div>
+              <div class="setting-desc">UDP broadcast on local network</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+
+        <!-- Ports -->
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Ports</div></div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Peer Port</div>
+              <div class="setting-desc">Inbound WebSocket :7702</div>
+            </div>
+            <input class="setting-val" type="text" value="7702" style="min-width:80px;max-width:80px;">
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">IPC Port</div>
+              <div class="setting-desc">CLI/UI commands :7700</div>
+            </div>
+            <input class="setting-val" type="text" value="7700" style="min-width:80px;max-width:80px;">
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">UI Port</div>
+              <div class="setting-desc">Web dashboard :7701</div>
+            </div>
+            <input class="setting-val" type="text" value="7701" style="min-width:80px;max-width:80px;">
+          </div>
+        </div>
+
+        <!-- Sync Behavior -->
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Sync Behavior</div></div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Watch Mode</div>
+              <div class="setting-desc">Auto-sync on file change (chokidar)</div>
+            </div>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Watch Debounce</div>
+              <div class="setting-desc">Delay before triggering sync (ms)</div>
+            </div>
+            <input class="setting-val" type="text" value="2000" style="min-width:80px;max-width:80px;">
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Chunk Size</div>
+              <div class="setting-desc">Transfer chunk size in bytes</div>
+            </div>
+            <input class="setting-val" type="text" value="65536" style="min-width:80px;max-width:80px;">
+          </div>
+          <div class="setting-row">
+            <div class="setting-label">
+              <div class="setting-name">Log Level</div>
+              <div class="setting-desc">Daemon output verbosity</div>
+            </div>
+            <select class="field-select" style="min-width:100px;max-width:120px;padding:6px 10px;">
+              <option>info</option>
+              <option>debug</option>
+              <option>warn</option>
+              <option>error</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg">Action completed</span>
+</div>
+
+<script>
+  // Navigation
+  function navigate(page, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'))
+    document.getElementById('page-' + page).classList.add('active')
+    if (btn) btn.classList.add('active')
+    else {
+      document.querySelectorAll('.nav-item').forEach(n => {
+        if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(page)) n.classList.add('active')
+      })
+    }
+  }
+
+  // Sync animation
+  function triggerSync() {
+    const btn = document.getElementById('sync-btn')
+    const status = document.getElementById('status-val')
+    btn.classList.add('syncing')
+    btn.textContent = '↺  SYNCING...'
+    status.textContent = 'SYNCING'
+    status.style.color = 'var(--pink)'
+
+    const prog = document.getElementById('sync-prog')
+    if (prog) { prog.style.width = '0%'; setTimeout(() => { prog.style.width = '100%' }, 100) }
+
+    setTimeout(() => {
+      btn.classList.remove('syncing')
+      btn.textContent = '↺  SYNC ALL'
+      status.textContent = 'IDLE'
+      status.style.color = '#50ff90'
+
+      addActivity()
+      showToast('Sync complete — 3 peers updated')
+    }, 2800)
+  }
+
+  // Activity feed injection
+  const activities = [
+    ['dot-sync', 'Synced <span>notes/</span> → 3 peers', 'just now · 12 files · 840KB'],
+    ['dot-connect', 'Reconnected to <span>leerie-travel</span>', 'just now · relay lookup'],
+    ['dot-sync', 'Pushed <span>projects/</span> → leerie-server', 'just now · 5 files changed'],
+    ['dot-discover', 'New node discovered on LAN', 'just now · 192.168.1.88:7702'],
+  ]
+
+  let actIdx = 0
+  function addActivity() {
+    const feed = document.getElementById('activity-feed')
+    if (!feed) return
+    const a = activities[actIdx % activities.length]
+    actIdx++
+    const item = document.createElement('div')
+    item.className = 'activity-item'
+    item.style.opacity = '0'
+    item.innerHTML = `<div class="activity-dot ${a[0]}"></div><div class="activity-text"><div class="activity-main">${a[1]}</div><div class="activity-time">${a[2]}</div></div>`
+    feed.insertBefore(item, feed.firstChild)
+    requestAnimationFrame(() => {
+      item.style.transition = 'opacity 0.4s ease'
+      item.style.opacity = '1'
+    })
+    if (feed.children.length > 8) feed.removeChild(feed.lastChild)
+  }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast')
+    document.getElementById('toast-msg').textContent = msg
+    t.classList.add('show')
+    setTimeout(() => t.classList.remove('show'), 2800)
+  }
+
+  // Sparklines
+  function buildSparkline(id) {
+    const el = document.getElementById(id)
+    if (!el) return
+    const heights = Array.from({length: 14}, () => Math.floor(Math.random() * 20) + 3)
+    el.innerHTML = heights.map(h => `<div class="spark-bar" style="height:${h}px;opacity:${0.3 + h/30}"></div>`).join('')
+  }
+
+  buildSparkline('spark1')
+  buildSparkline('spark2')
+  buildSparkline('spark3')
+
+  // Animate sync progress bar
+  setTimeout(() => {
+    const p = document.getElementById('sync-prog')
+    if (p) p.style.width = '73%'
+  }, 300)
+
+  // Live sparkline update
+  setInterval(() => {
+    ['spark1','spark2','spark3'].forEach(id => {
+      const el = document.getElementById(id)
+      if (!el) return
+      const bars = el.querySelectorAll('.spark-bar')
+      bars.forEach(b => {
+        const h = Math.floor(Math.random() * 20) + 3
+        b.style.height = h + 'px'
+        b.style.opacity = 0.3 + h/30
+      })
+    })
+  }, 1800)
+
+  // Auto-add activity occasionally
+  setInterval(() => {
+    if (Math.random() > 0.6) addActivity()
+  }, 8000)
+</script>
+</body>
+</html>

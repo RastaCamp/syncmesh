@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNCMESH — Private Relay</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;400;500;600;700;800;900&family=Barlow:wght@300;400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg0:   #0b0713;
+  --bg1:   #110d1f;
+  --bg2:   #160f28;
+  --bg3:   #1e1230;
+  --pink:  #ff0080;
+  --pink2: #ff4db3;
+  --violet:#b060ff;
+  --v2:    #7c3aed;
+  --white: #ffffff;
+  --off:   #c8b8e0;
+  --muted: #7a6a90;
+  --dim:   #3d2d55;
+  --dim2:  #2a1d40;
+  --green: #50ff90;
+  --gold:  #ffcc00;
+  --border:rgba(255,255,255,0.06);
+  --mono:  'Share Tech Mono', monospace;
+  --cond:  'Barlow Condensed', sans-serif;
+  --body:  'Barlow', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg0);
+  color: var(--white);
+  font-family: var(--body);
+  font-size: 13px;
+  line-height: 1;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Grid bg */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.011) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.011) 1px, transparent 1px);
+  background-size: 64px 64px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Pink right bar */
+body::after {
+  content: '';
+  position: fixed; right: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--pink);
+  box-shadow: 0 0 16px rgba(255,0,128,0.4);
+  z-index: 999;
+}
+
+/* ── VIEWS ── */
+.view { display: none; min-height: 100vh; position: relative; z-index: 1; }
+.view.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────────────────────────────────
+   MARKETING PAGE
+───────────────────────────────────────── */
+
+/* NAV */
+.m-nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  height: 52px;
+  background: rgba(11,7,19,0.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  padding: 0 48px;
+  gap: 0;
+}
+
+.m-nav-logo {
+  font-family: var(--cond);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 24px;
+  border-right: 1px solid var(--border);
+  margin-right: 24px;
+}
+
+.logo-hex { color: var(--pink); filter: drop-shadow(0 0 4px var(--pink)); }
+
+.m-nav-links {
+  display: flex; gap: 24px; list-style: none;
+}
+
+.m-nav-links a {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s;
+  cursor: pointer;
+}
+
+.m-nav-links a:hover { color: var(--white); }
+
+.m-nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+
+.btn-nav-ghost {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  padding: 7px 16px;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-decoration: none;
+}
+
+.btn-nav-ghost:hover { color: var(--off); border-color: var(--muted); }
+
+.btn-nav-pk {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--pink);
+  border: none;
+  color: var(--white);
+  padding: 7px 18px;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 0 18px rgba(255,0,128,0.35);
+}
+
+.btn-nav-pk:hover { box-shadow: 0 0 32px rgba(255,0,128,0.6); }
+
+/* HERO */
+.m-hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 0 48px;
+  padding-top: 52px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  width: 800px; height: 800px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(109,31,168,0.28) 0%, rgba(61,16,96,0.1) 40%, transparent 70%);
+  top: 50%; right: -200px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.hero-glow2 {
+  position: absolute;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,0,128,0.1) 0%, transparent 70%);
+  top: 20%; right: 10%;
+  pointer-events: none;
+}
+
+.m-hero-inner {
+  max-width: 640px;
+  animation: fadeUp 0.6s ease 0.1s both;
+}
+
+.m-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--pink);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.m-eyebrow::before { content: ''; width: 20px; height: 1px; background: var(--pink); }
+
+.m-hero-title {
+  font-family: var(--cond);
+  font-size: clamp(60px, 9vw, 110px);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 0.88;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.m-hero-sub {
+  font-family: var(--cond);
+  font-size: clamp(22px, 4vw, 42px);
+  font-weight: 300;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+
+.m-hero-sub span { color: var(--violet); }
+
+.m-hero-desc {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--off);
+  line-height: 1.75;
+  max-width: 520px;
+  margin-bottom: 36px;
+}
+
+.m-hero-ctas { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+.btn-hero-pk {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: var(--pink);
+  border: none;
+  color: var(--white);
+  padding: 14px 32px;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(255,0,128,0.4);
+  transition: all 0.2s;
+}
+
+.btn-hero-pk:hover { box-shadow: 0 0 44px rgba(255,0,128,0.65); transform: translateY(-1px); }
+
+.btn-hero-ghost {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  padding: 14px 28px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-hero-ghost:hover { border-color: var(--muted); color: var(--off); }
+
+/* Hero right — relay diagram */
+.m-hero-diagram {
+  position: absolute;
+  right: 48px; top: 50%;
+  transform: translateY(-50%);
+  width: 380px;
+  animation: fadeUp 0.6s ease 0.3s both;
+}
+
+/* Ghost numbers */
+.ghost-num {
+  position: absolute;
+  font-family: var(--cond);
+  font-weight: 900;
+  color: rgba(109,31,168,0.07);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Stats strip */
+.m-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.m-stat {
+  padding: 28px 32px;
+  border-right: 1px solid var(--border);
+}
+
+.m-stat:last-child { border-right: none; }
+
+.m-stat-val {
+  font-family: var(--cond);
+  font-size: 44px;
+  font-weight: 800;
+  color: var(--white);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.m-stat-val span { color: var(--pink); font-size: 24px; }
+.m-stat-lbl { font-family: var(--mono); font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+
+/* HOW IT WORKS */
+.m-section {
+  padding: 80px 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.m-section-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--pink);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.m-section-eyebrow::before { content: ''; width: 16px; height: 1px; background: var(--pink); }
+
+.m-section-title {
+  font-family: var(--cond);
+  font-size: clamp(38px, 5vw, 62px);
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--white);
+  line-height: 0.95;
+  margin-bottom: 6px;
+}
+
+.m-section-sub {
+  font-family: var(--cond);
+  font-size: clamp(16px, 2.5vw, 26px);
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 40px;
+}
+
+/* How it works steps */
+.hiw-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+
+.hiw-step {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.hiw-step:hover { border-color: rgba(176,96,255,0.25); }
+
+.hiw-step::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--violet), transparent);
+  opacity: 0.3;
+}
+
+.hiw-num {
+  font-family: var(--cond);
+  font-size: 52px;
+  font-weight: 900;
+  color: rgba(109,31,168,0.2);
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.hiw-title {
+  font-family: var(--cond);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.hiw-desc { font-size: 12px; color: var(--muted); line-height: 1.65; font-weight: 300; }
+
+.hiw-code {
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  background: var(--bg0);
+  border: 1px solid var(--dim);
+  padding: 8px 12px;
+  color: var(--off);
+  line-height: 1.6;
+}
+
+.hiw-code .cn { color: var(--pink); }
+.hiw-code .ca { color: var(--violet); }
+
+/* ── PRICING ── */
+.pricing-section {
+  padding: 80px 48px;
+  background: var(--bg1);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-top: 8px;
+}
+
+.price-card {
+  background: var(--bg0);
+  border: 1px solid var(--border);
+  padding: 28px 24px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.price-card:hover { border-color: rgba(176,96,255,0.25); }
+
+.price-card.featured {
+  border-color: rgba(255,0,128,0.35);
+  background: rgba(255,0,128,0.03);
+}
+
+.price-card.featured::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--pink), var(--violet));
+}
+
+.price-popular {
+  position: absolute; top: 12px; right: 12px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--pink);
+  background: rgba(255,0,128,0.1);
+  border: 1px solid rgba(255,0,128,0.25);
+  padding: 3px 8px;
+}
+
+.price-tier {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.price-name {
+  font-family: var(--cond);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 14px;
+}
+
+.price-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.price-dollar {
+  font-family: var(--cond);
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.price-num {
+  font-family: var(--cond);
+  font-size: 52px;
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.price-num.pink { color: var(--pink); }
+.price-period { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+.price-note { font-family: var(--mono); font-size: 9px; color: var(--dim); margin-bottom: 20px; min-height: 16px; }
+
+.price-divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+.price-features { list-style: none; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+.price-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+  font-weight: 300;
+}
+
+.feat-check { color: var(--green); flex-shrink: 0; margin-top: 1px; }
+.feat-minus { color: var(--dim); flex-shrink: 0; margin-top: 1px; }
+.feat-star  { color: var(--pink); flex-shrink: 0; margin-top: 1px; }
+
+.price-feature strong { color: var(--off); font-weight: 500; }
+
+.price-cta {
+  margin-top: 20px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 11px 20px;
+  cursor: pointer;
+  border: 1px solid;
+  background: transparent;
+  transition: all 0.2s;
+  width: 100%;
+}
+
+.price-cta.ghost { color: var(--muted); border-color: var(--dim); }
+.price-cta.ghost:hover { color: var(--off); border-color: var(--muted); }
+.price-cta.pk { color: var(--pink); border-color: rgba(255,0,128,0.35); }
+.price-cta.pk:hover { background: rgba(255,0,128,0.1); box-shadow: 0 0 16px rgba(255,0,128,0.2); }
+.price-cta.pk-solid { background: var(--pink); color: var(--white); border-color: var(--pink); box-shadow: 0 0 16px rgba(255,0,128,0.3); }
+.price-cta.pk-solid:hover { box-shadow: 0 0 28px rgba(255,0,128,0.55); }
+.price-cta.violet { color: var(--violet); border-color: rgba(176,96,255,0.3); }
+.price-cta.violet:hover { background: rgba(176,96,255,0.08); }
+
+/* Demand meter */
+.demand-bar-wrap {
+  margin-top: 40px;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.demand-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.demand-track {
+  flex: 1;
+  height: 4px;
+  background: var(--bg3);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.demand-fill {
+  height: 100%;
+  width: 62%;
+  background: linear-gradient(90deg, var(--violet), var(--pink));
+  box-shadow: 0 0 8px rgba(255,0,128,0.4);
+  border-radius: 2px;
+  position: relative;
+  animation: demandPulse 3s ease-in-out infinite;
+}
+
+@keyframes demandPulse {
+  0%,100% { width: 62%; }
+  50% { width: 65%; }
+}
+
+.demand-pct {
+  font-family: var(--cond);
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--pink);
+  flex-shrink: 0;
+}
+
+.demand-note {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--dim);
+  flex-shrink: 0;
+  max-width: 180px;
+  line-height: 1.5;
+}
+
+/* ─────────────────────────────────────────
+   DASHBOARD PAGE
+───────────────────────────────────────── */
+.dash-header {
+  height: 48px;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.dash-logo {
+  font-family: var(--cond);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 20px;
+  border-right: 1px solid var(--border);
+}
+
+.dash-logo .logo-hex { color: var(--pink); filter: drop-shadow(0 0 4px var(--pink)); }
+
+.relay-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-right: 1px solid var(--border);
+}
+
+.relay-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,100% { opacity:1; box-shadow: 0 0 8px var(--green); }
+  50% { opacity:0.4; box-shadow: 0 0 2px var(--green); }
+}
+
+.relay-url { font-family: var(--mono); font-size: 10px; color: var(--violet); }
+.relay-tier { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 1px; }
+
+.dash-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* Dash layout */
+.dash-body {
+  display: flex;
+  height: calc(100vh - 48px);
+  overflow: hidden;
+}
+
+.dash-sidebar {
+  width: 196px;
+  flex-shrink: 0;
+  background: var(--bg1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.dash-sidebar::-webkit-scrollbar { width: 0; }
+
+.dnav-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 14px 16px 5px;
+}
+
+.dnav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 16px;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  transition: all 0.15s;
+  position: relative;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+
+.dnav-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: var(--pink);
+  box-shadow: 0 0 8px var(--pink);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.dnav-item:hover { color: var(--off); background: rgba(255,255,255,0.02); }
+.dnav-item.active { color: var(--white); background: rgba(255,0,128,0.06); }
+.dnav-item.active::before { opacity: 1; }
+
+.dnav-icon { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.5; }
+.dnav-item.active .dnav-icon { opacity: 1; color: var(--pink); }
+
+.dnav-badge {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 9px;
+  background: rgba(255,0,128,0.08);
+  border: 1px solid rgba(255,0,128,0.2);
+  color: var(--pink);
+  padding: 1px 5px;
+}
+
+.dash-main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.dash-main::-webkit-scrollbar { width: 3px; }
+.dash-main::-webkit-scrollbar-thumb { background: var(--dim); }
+
+.dash-page { display: none; padding: 24px; animation: fadeUp 0.2s ease; }
+.dash-page.active { display: block; }
+
+/* Dash page header */
+.dp-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dp-eyebrow {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--pink);
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dp-eyebrow::before { content: ''; width: 12px; height: 1px; background: var(--pink); }
+
+.dp-title {
+  font-family: var(--cond);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+  line-height: 1;
+}
+
+/* panels */
+.panel {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  font-family: var(--cond);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--off);
+}
+
+/* stat row */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  margin-bottom: 3px;
+}
+
+.stat-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--pink), transparent);
+  opacity: 0.15;
+}
+
+.stat-lbl {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.stat-val {
+  font-family: var(--cond);
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.stat-val.pink { color: var(--pink); }
+.stat-val.violet { color: var(--violet); }
+.stat-val.green { color: var(--green); }
+
+.stat-unit { font-size: 16px; color: var(--pink); font-weight: 400; }
+.stat-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 3px; }
+
+/* table */
+.d-table { width: 100%; border-collapse: collapse; }
+
+.d-table thead th {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 8px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+}
+
+.d-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.12s;
+}
+
+.d-table tbody tr:last-child { border-bottom: none; }
+.d-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.d-table td { padding: 10px 14px; vertical-align: middle; }
+
+.cell-name { font-size: 13px; color: var(--white); font-weight: 500; }
+.cell-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 1px; }
+.cell-mono { font-family: var(--mono); font-size: 10px; color: var(--off); }
+.cell-dim { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+
+/* badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border: 1px solid;
+  border-radius: 1px;
+}
+
+.badge-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.badge-on { color: var(--green); border-color: rgba(80,255,144,0.3); background: rgba(80,255,144,0.05); }
+.badge-off { color: var(--muted); border-color: var(--dim); background: transparent; }
+.badge-pk { color: var(--pink); border-color: rgba(255,0,128,0.3); background: rgba(255,0,128,0.05); }
+.badge-vt { color: var(--violet); border-color: rgba(176,96,255,0.3); background: rgba(176,96,255,0.05); }
+.badge-gold { color: var(--gold); border-color: rgba(255,204,0,0.3); background: rgba(255,204,0,0.05); }
+
+/* row actions */
+.row-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.12s; }
+tr:hover .row-actions { opacity: 1; }
+
+.row-btn {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border: 1px solid;
+  cursor: pointer;
+  background: transparent;
+  transition: all 0.15s;
+}
+
+.rb-pk { color: var(--pink); border-color: rgba(255,0,128,0.25); }
+.rb-pk:hover { background: rgba(255,0,128,0.1); }
+.rb-dim { color: var(--muted); border-color: var(--dim); }
+.rb-dim:hover { color: var(--off); }
+.rb-red { color: rgba(255,68,68,0.7); border-color: rgba(255,68,68,0.2); }
+.rb-red:hover { background: rgba(255,68,68,0.08); }
+
+/* invite code */
+.invite-block {
+  background: var(--bg0);
+  border: 1px solid rgba(176,96,255,0.25);
+  padding: 18px;
+  position: relative;
+}
+
+.invite-block::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--violet), transparent);
+  opacity: 0.4;
+}
+
+.invite-code-display {
+  font-family: var(--mono);
+  font-size: 20px;
+  letter-spacing: 0.1em;
+  color: var(--white);
+  background: var(--bg1);
+  border: 1px solid rgba(176,96,255,0.2);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.invite-code-display .code-prefix { color: var(--violet); }
+
+/* Input fields */
+.field-input {
+  background: var(--bg2);
+  border: 1px solid var(--dim);
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+.field-input:focus { border-color: var(--pink); box-shadow: 0 0 8px rgba(255,0,128,0.1); }
+.field-input::placeholder { color: var(--dim); }
+
+/* buttons */
+.btn-pk {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(255,0,128,0.1);
+  border: 1px solid rgba(255,0,128,0.3);
+  color: var(--pink);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-pk:hover { background: rgba(255,0,128,0.2); }
+
+.btn-solid-pk {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: var(--pink);
+  border: none;
+  color: var(--white);
+  padding: 9px 20px;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(255,0,128,0.3);
+  transition: all 0.2s;
+}
+
+.btn-solid-pk:hover { box-shadow: 0 0 24px rgba(255,0,128,0.5); }
+
+.btn-vt {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(176,96,255,0.1);
+  border: 1px solid rgba(176,96,255,0.3);
+  color: var(--violet);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-vt:hover { background: rgba(176,96,255,0.18); }
+
+.btn-ghost {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: transparent;
+  border: 1px solid var(--dim);
+  color: var(--muted);
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-ghost:hover { color: var(--off); border-color: var(--muted); }
+
+/* Callout */
+.callout {
+  border-left: 2px solid var(--violet);
+  background: rgba(176,96,255,0.05);
+  padding: 12px 16px;
+  margin: 10px 0;
+  font-size: 12px;
+  color: var(--off);
+  line-height: 1.65;
+}
+
+.callout strong { color: var(--violet); font-weight: 500; }
+.callout.pk { border-left-color: var(--pink); background: rgba(255,0,128,0.05); }
+.callout.pk strong { color: var(--pink); }
+
+/* Usage chart */
+.usage-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 60px;
+  padding: 12px 14px;
+}
+
+.usage-bar {
+  flex: 1;
+  border-radius: 1px;
+  background: linear-gradient(to top, var(--violet), var(--pink));
+  opacity: 0.7;
+  transition: opacity 0.15s;
+  min-height: 4px;
+}
+
+.usage-bar:hover { opacity: 1; }
+
+/* Settings rows */
+.setting-row {
+  display: flex;
+  align-items: center;
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  gap: 16px;
+}
+
+.setting-row:last-child { border-bottom: none; }
+
+.setting-label { flex: 1; }
+.setting-name { font-size: 13px; color: var(--white); margin-bottom: 2px; }
+.setting-desc { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+
+.setting-val {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--off);
+  background: var(--bg2);
+  border: 1px solid var(--dim);
+  padding: 7px 12px;
+  min-width: 220px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.setting-val:focus { border-color: var(--pink); }
+
+.toggle {
+  width: 36px; height: 20px;
+  background: var(--bg3);
+  border: 1px solid var(--dim);
+  border-radius: 10px;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.toggle.on { background: rgba(255,0,128,0.18); border-color: rgba(255,0,128,0.45); box-shadow: 0 0 8px rgba(255,0,128,0.2); }
+.toggle::after { content: ''; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); transition: all 0.2s; }
+.toggle.on::after { left: 19px; background: var(--pink); box-shadow: 0 0 6px var(--pink); }
+
+/* toast */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--bg2);
+  border: 1px solid rgba(80,255,144,0.3);
+  border-left: 2px solid var(--green);
+  padding: 11px 16px;
+  display: flex; align-items: center; gap: 10px;
+  z-index: 999;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--off);
+  opacity: 0;
+  transform: translateX(16px);
+  transition: all 0.3s ease;
+  pointer-events: none;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+}
+
+.toast.show { opacity: 1; transform: translateX(0); }
+.toast-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     MARKETING / PRICING VIEW
+═══════════════════════════════════════ -->
+<div class="view active" id="view-marketing">
+
+  <!-- Nav -->
+  <nav class="m-nav">
+    <div class="m-nav-logo">
+      <svg class="logo-hex" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L22 7v10L12 22 2 17V7z"/></svg>
+      SYNCMESH
+    </div>
+    <ul class="m-nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#" onclick="switchView('dashboard')">Dashboard Demo</a></li>
+    </ul>
+    <div class="m-nav-right">
+      <a class="btn-nav-ghost" href="#" onclick="switchView('dashboard')">Sign In</a>
+      <button class="btn-nav-pk" onclick="scrollTo('pricing')">Get a Relay</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="m-hero">
+    <div class="ghost-num" style="font-size:320px;right:-40px;bottom:-80px;">⬡</div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+
+    <div class="m-hero-inner">
+      <div class="m-eyebrow">Private Relay — SyncMesh</div>
+      <h1 class="m-hero-title">YOUR<br>RELAY.</h1>
+      <div class="m-hero-sub">Your mesh. Your <span>rules.</span></div>
+      <p class="m-hero-desc">
+        Run a private SyncMesh relay for your team, studio, or clients. One URL. Everyone on your relay finds each other instantly — no public servers, no shared infrastructure, no one else's nodes in your mesh.
+      </p>
+      <div class="m-hero-ctas">
+        <button class="btn-hero-pk" onclick="scrollTo('pricing')">Get Started — $20/mo</button>
+        <button class="btn-hero-ghost" onclick="switchView('dashboard')">See Dashboard →</button>
+      </div>
+    </div>
+
+    <!-- Hero diagram -->
+    <div class="m-hero-diagram">
+      <svg width="380" height="340" viewBox="0 0 380 340" fill="none">
+        <!-- Your relay box -->
+        <rect x="120" y="20" width="140" height="44" rx="1" fill="rgba(255,0,128,0.07)" stroke="rgba(255,0,128,0.45)" stroke-width="1.5"/>
+        <text x="190" y="36" text-anchor="middle" font-family="'Share Tech Mono'" font-size="9" fill="#ff0080" letter-spacing="2">YOUR RELAY</text>
+        <text x="190" y="52" text-anchor="middle" font-family="'Share Tech Mono'" font-size="8" fill="rgba(255,0,128,0.45)">relay.yourname.syncmesh.app</text>
+
+        <!-- Your nodes -->
+        <line x1="130" y1="64" x2="80" y2="130" stroke="rgba(176,96,255,0.5)" stroke-width="1.2"/>
+        <line x1="190" y1="64" x2="190" y2="130" stroke="rgba(176,96,255,0.5)" stroke-width="1.2"/>
+        <line x1="250" y1="64" x2="300" y2="130" stroke="rgba(176,96,255,0.5)" stroke-width="1.2"/>
+
+        <!-- Node A (you) -->
+        <circle cx="70" cy="148" r="28" fill="rgba(255,0,128,0.08)" stroke="rgba(255,0,128,0.5)" stroke-width="1.3"/>
+        <circle cx="70" cy="148" r="6" fill="var(--pink)" style="filter:drop-shadow(0 0 6px #ff0080)"/>
+        <text x="70" y="188" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.7)">leerie-mbp</text>
+        <text x="70" y="199" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,0,128,0.35)">OWNER</text>
+
+        <!-- Node B (you) -->
+        <circle cx="190" cy="148" r="28" fill="rgba(255,0,128,0.06)" stroke="rgba(255,0,128,0.4)" stroke-width="1.2"/>
+        <circle cx="190" cy="148" r="5" fill="var(--pink)" style="filter:drop-shadow(0 0 5px #ff0080)"/>
+        <text x="190" y="188" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.6)">leerie-desktop</text>
+        <text x="190" y="199" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(255,0,128,0.3)">OWNER</text>
+
+        <!-- Client node C -->
+        <circle cx="310" cy="148" r="28" fill="rgba(176,96,255,0.08)" stroke="rgba(176,96,255,0.45)" stroke-width="1.2"/>
+        <circle cx="310" cy="148" r="5" fill="var(--violet)" style="filter:drop-shadow(0 0 5px #b060ff)"/>
+        <text x="310" y="188" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.7)">jordan-mbp</text>
+        <text x="310" y="199" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.35)">CLIENT</text>
+
+        <!-- Direct peer lines -->
+        <line x1="98" y1="148" x2="162" y2="148" stroke="rgba(176,96,255,0.35)" stroke-width="1" stroke-dasharray="0"/>
+        <line x1="218" y1="148" x2="282" y2="148" stroke="rgba(176,96,255,0.35)" stroke-width="1"/>
+
+        <!-- More client nodes below -->
+        <line x1="130" y1="64" x2="70" y2="230" stroke="rgba(176,96,255,0.2)" stroke-width="1" stroke-dasharray="4 3"/>
+        <line x1="250" y1="64" x2="310" y2="230" stroke="rgba(176,96,255,0.2)" stroke-width="1" stroke-dasharray="4 3"/>
+        <line x1="190" y1="64" x2="190" y2="230" stroke="rgba(176,96,255,0.2)" stroke-width="1" stroke-dasharray="4 3"/>
+
+        <circle cx="70" cy="248" r="18" fill="rgba(109,31,168,0.1)" stroke="rgba(109,31,168,0.3)" stroke-width="1"/>
+        <text x="70" y="252" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.4)">client-1</text>
+
+        <circle cx="190" cy="248" r="18" fill="rgba(109,31,168,0.1)" stroke="rgba(109,31,168,0.3)" stroke-width="1"/>
+        <text x="190" y="252" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.4)">client-2</text>
+
+        <circle cx="310" cy="248" r="18" fill="rgba(109,31,168,0.1)" stroke="rgba(109,31,168,0.3)" stroke-width="1"/>
+        <text x="310" y="252" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.4)">client-3</text>
+
+        <!-- Invite code tag -->
+        <rect x="240" y="280" width="130" height="26" rx="1" fill="rgba(176,96,255,0.07)" stroke="rgba(176,96,255,0.3)" stroke-width="1"/>
+        <text x="305" y="292" text-anchor="middle" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.6)">invite: SM-RELAY-F9C2</text>
+        <text x="305" y="302" text-anchor="middle" font-family="'Share Tech Mono'" font-size="6" fill="rgba(176,96,255,0.3)">share in Discord / iMessage</text>
+
+        <!-- Legend -->
+        <text x="10" y="330" font-family="'Share Tech Mono'" font-size="7" fill="rgba(255,0,128,0.4)">● your nodes</text>
+        <text x="90" y="330" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.4)">● invited clients</text>
+        <text x="195" y="330" font-family="'Share Tech Mono'" font-size="7" fill="rgba(176,96,255,0.25)">╌ via your relay</text>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Stats strip -->
+  <div class="m-stats">
+    <div class="m-stat">
+      <div class="m-stat-val">∞<span></span></div>
+      <div class="m-stat-lbl">Nodes on your relay</div>
+    </div>
+    <div class="m-stat">
+      <div class="m-stat-val">0<span>ms</span></div>
+      <div class="m-stat-lbl">File data through relay</div>
+    </div>
+    <div class="m-stat">
+      <div class="m-stat-val">5<span>min</span></div>
+      <div class="m-stat-lbl">To set up and invite clients</div>
+    </div>
+    <div class="m-stat">
+      <div class="m-stat-val">1<span>cmd</span></div>
+      <div class="m-stat-lbl">To join your relay</div>
+    </div>
+  </div>
+
+  <!-- How it works -->
+  <div class="m-section" id="how">
+    <div class="ghost-num" style="font-size:200px;right:0;top:-40px;opacity:0.05;">001</div>
+    <div class="m-section-eyebrow">01 — How it works</div>
+    <div class="m-section-title">DEPLOY.</div>
+    <div class="m-section-sub">Share. <span style="color:var(--pink)">Sync.</span></div>
+
+    <div class="hiw-grid">
+      <div class="hiw-step">
+        <div class="hiw-num">01</div>
+        <div class="hiw-title">Get your relay</div>
+        <div class="hiw-desc">Purchase a plan and get a private relay URL. Hosted by RastaCamp on fast infrastructure — or bring your own VPS and self-host the open-source relay binary.</div>
+        <div class="hiw-code"><span class="cn">relay.yourname</span>.syncmesh.app</div>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-num">02</div>
+        <div class="hiw-title">Point your nodes at it</div>
+        <div class="hiw-desc">One command on each of your machines. All your nodes now discover each other through your private relay instead of the public one. No one else's nodes appear in your mesh.</div>
+        <div class="hiw-code"><span class="cn">syncmesh</span> config set relay <br><span class="ca">https://relay.yourname.syncmesh.app</span></div>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-num">03</div>
+        <div class="hiw-title">Generate an invite</div>
+        <div class="hiw-desc">From your relay dashboard, generate an invite code. Share it in Discord, iMessage, Slack — anywhere. The invite ties a new node to your relay the moment they run it.</div>
+        <div class="hiw-code"><span style="color:var(--violet)">SM-RELAY-F9C2-A871</span><br><span style="color:rgba(255,255,255,0.2);"># expires in 48h</span></div>
+      </div>
+      <div class="hiw-step">
+        <div class="hiw-num">04</div>
+        <div class="hiw-title">They join instantly</div>
+        <div class="hiw-desc">Your client runs one command. Their node registers on your relay, you get a trust request, you approve — and you're in the same mesh. From there, Collab Spaces work as normal.</div>
+        <div class="hiw-code"><span class="cn">syncmesh</span> relay join <br><span class="ca">SM-RELAY-F9C2-A871</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICING -->
+  <div class="pricing-section" id="pricing">
+    <div class="ghost-num" style="font-size:200px;left:-30px;bottom:-60px;opacity:0.04;">002</div>
+    <div class="m-section-eyebrow">02 — Pricing</div>
+    <div class="m-section-title">SIMPLE.</div>
+    <div class="m-section-sub">Scales with <span style="color:var(--pink)">demand.</span></div>
+
+    <div class="pricing-grid">
+
+      <!-- Free -->
+      <div class="price-card">
+        <div class="price-tier">Free</div>
+        <div class="price-name">Public</div>
+        <div class="price-amount">
+          <span class="price-dollar">$</span>
+          <span class="price-num">0</span>
+        </div>
+        <div class="price-period">/month</div>
+        <div class="price-note">always free</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature"><span class="feat-check">✓</span><span>Public relay at <strong>syncmesh.rastacamp.com</strong></span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Up to <strong>5 nodes</strong> per owner</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>LAN discovery always free</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Collab Spaces</span></li>
+          <li class="price-feature"><span class="feat-minus">—</span><span style="color:var(--dim)">No private relay</span></li>
+          <li class="price-feature"><span class="feat-minus">—</span><span style="color:var(--dim)">No invite management</span></li>
+          <li class="price-feature"><span class="feat-minus">—</span><span style="color:var(--dim)">No analytics</span></li>
+        </ul>
+        <button class="price-cta ghost" onclick="showToast('Using free public relay')">Current Plan</button>
+      </div>
+
+      <!-- Private -->
+      <div class="price-card featured">
+        <div class="price-popular">Most Popular</div>
+        <div class="price-tier">Private Relay</div>
+        <div class="price-name">Personal</div>
+        <div class="price-amount">
+          <span class="price-dollar">$</span>
+          <span class="price-num pink">20</span>
+        </div>
+        <div class="price-period">/month</div>
+        <div class="price-note" id="personal-note">+$5/mo per 10 nodes over 50</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature"><span class="feat-star">★</span><span><strong>Private relay URL</strong> — your subdomain</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Up to <strong>50 nodes</strong></span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Invite codes — share in any channel</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Node management dashboard</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Usage analytics</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Custom TTL settings</span></li>
+          <li class="price-feature"><span class="feat-minus">—</span><span style="color:var(--dim)">No custom domain</span></li>
+        </ul>
+        <button class="price-cta pk-solid" onclick="purchase('personal')">Get Started — $20/mo</button>
+      </div>
+
+      <!-- Team -->
+      <div class="price-card">
+        <div class="price-tier">Team</div>
+        <div class="price-name">Studio</div>
+        <div class="price-amount">
+          <span class="price-dollar">$</span>
+          <span class="price-num">49</span>
+        </div>
+        <div class="price-period">/month</div>
+        <div class="price-note">+$8/mo per 25 nodes over 200</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature"><span class="feat-star">★</span><span><strong>Custom domain</strong> — relay.yourstudio.com</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Up to <strong>200 nodes</strong></span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Multiple invite pools</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Per-node permissions</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Team admin roles</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Priority support</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Usage webhooks</span></li>
+        </ul>
+        <button class="price-cta pk" onclick="purchase('studio')">Get Started — $49/mo</button>
+      </div>
+
+      <!-- Self-host -->
+      <div class="price-card">
+        <div class="price-tier">Self-Host</div>
+        <div class="price-name">Deploy</div>
+        <div class="price-amount">
+          <span class="price-dollar">$</span>
+          <span class="price-num">0</span>
+        </div>
+        <div class="price-period">+ your server costs</div>
+        <div class="price-note">open source · MIT license</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li class="price-feature"><span class="feat-check">✓</span><span>Run <strong>syncmesh-relay</strong> anywhere</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Bun single-file binary</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Unlimited nodes</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Fly.io, Railway, VPS, Raspberry Pi</span></li>
+          <li class="price-feature"><span class="feat-check">✓</span><span>Full source on GitHub</span></li>
+          <li class="price-feature"><span class="feat-minus">—</span><span style="color:var(--dim)">No managed dashboard</span></li>
+          <li class="price-feature"><span class="feat-minus">—</span><span style="color:var(--dim)">No support SLA</span></li>
+        </ul>
+        <button class="price-cta violet" onclick="showToast('Opening GitHub repo...')">View on GitHub</button>
+      </div>
+
+    </div>
+
+    <!-- Demand bar -->
+    <div class="demand-bar-wrap">
+      <div class="demand-label">Relay capacity</div>
+      <div class="demand-track">
+        <div class="demand-fill"></div>
+      </div>
+      <div class="demand-pct">62%</div>
+      <div class="demand-note">Price increases when capacity exceeds 80%. Lock in $20/mo now.</div>
+      <button class="btn-solid-pk" onclick="purchase('personal')">Lock in $20/mo →</button>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer style="padding:32px 48px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+    <div style="font-family:var(--cond);font-size:16px;font-weight:800;letter-spacing:0.2em;color:var(--white);">SYNC<span style="color:var(--pink)">MESH</span></div>
+    <div style="font-family:var(--mono);font-size:9px;color:var(--muted);">relay.syncmesh.rastacamp.com &nbsp;·&nbsp; © 2026 RastaCamp</div>
+    <button class="btn-nav-ghost" onclick="switchView('dashboard')">Dashboard Demo →</button>
+  </footer>
+
+</div><!-- end marketing view -->
+
+
+<!-- ═══════════════════════════════════════
+     RELAY DASHBOARD VIEW
+═══════════════════════════════════════ -->
+<div class="view" id="view-dashboard">
+
+  <!-- Topbar -->
+  <div class="dash-header">
+    <div class="dash-logo">
+      <svg class="logo-hex" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L22 7v10L12 22 2 17V7z"/></svg>
+      SYNCMESH
+    </div>
+
+    <div class="relay-badge">
+      <div class="relay-dot"></div>
+      <div>
+        <div class="relay-url">relay.leerie.syncmesh.app</div>
+        <div class="relay-tier">Personal · 50 nodes max</div>
+      </div>
+    </div>
+
+    <div class="dash-right">
+      <span style="font-family:var(--mono);font-size:9px;color:var(--muted);">12 / 50 nodes</span>
+      <button class="btn-ghost" onclick="switchView('marketing')">← Pricing</button>
+      <button class="btn-solid-pk" onclick="openInviteModal()">+ Generate Invite</button>
+    </div>
+  </div>
+
+  <div class="dash-body">
+
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <div style="height:6px;"></div>
+      <div class="dnav-label">Relay</div>
+      <button class="dnav-item active" onclick="dashNav('overview', this)">
+        <svg class="dnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Overview
+      </button>
+      <button class="dnav-item" onclick="dashNav('nodes', this)">
+        <svg class="dnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><line x1="6" y1="6" x2="10" y2="10"/><line x1="18" y1="6" x2="14" y2="10"/><line x1="6" y1="18" x2="10" y2="14"/><line x1="18" y1="18" x2="14" y2="14"/></svg>
+        Nodes
+        <span class="dnav-badge">12</span>
+      </button>
+      <button class="dnav-item" onclick="dashNav('invites', this)">
+        <svg class="dnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+        Invites
+        <span class="dnav-badge">3</span>
+      </button>
+      <div class="dnav-label">Config</div>
+      <button class="dnav-item" onclick="dashNav('settings', this)">
+        <svg class="dnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Settings
+      </button>
+      <button class="dnav-item" onclick="dashNav('setup', this)">
+        <svg class="dnav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        CLI Setup
+      </button>
+      <div style="margin-top:auto;padding:12px 16px;border-top:1px solid var(--border);">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--pink);margin-bottom:3px;">Personal Plan</div>
+        <div style="font-family:var(--mono);font-size:8px;color:var(--dim);">$20/mo · renews Jun 1</div>
+      </div>
+    </aside>
+
+    <div class="dash-main">
+
+      <!-- OVERVIEW -->
+      <div class="dash-page active" id="dp-overview">
+        <div class="dp-header">
+          <div>
+            <div class="dp-eyebrow">Relay</div>
+            <div class="dp-title">Overview</div>
+          </div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--dim);">relay.leerie.syncmesh.app &nbsp;·&nbsp; online <span style="color:var(--green)">✓</span></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="stat-lbl">Nodes Online</div>
+            <div class="stat-val pink">8</div>
+            <div class="stat-sub">of 12 registered</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">Registrations Today</div>
+            <div class="stat-val violet">47</div>
+            <div class="stat-sub">heartbeats · 3 new</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">Active Invites</div>
+            <div class="stat-val">3</div>
+            <div class="stat-sub">2 pending use</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-lbl">Plan Capacity</div>
+            <div class="stat-val green">24<span class="stat-unit">%</span></div>
+            <div class="stat-sub">12 / 50 nodes</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;">
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Node Activity (24h)</div>
+            </div>
+            <div style="padding:4px 14px 10px;">
+              <div class="usage-bars" id="usage-bars"></div>
+              <div style="display:flex;justify-content:space-between;padding:0 0;font-family:var(--mono);font-size:8px;color:var(--dim);">
+                <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>now</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">Quick Actions</div>
+            </div>
+            <div style="padding:14px;display:flex;flex-direction:column;gap:8px;">
+              <button class="btn-solid-pk" onclick="dashNav('invites',document.querySelectorAll('.dnav-item')[2]); openInviteModal()" style="width:100%;text-align:left;">+ Generate Invite Code</button>
+              <button class="btn-vt" onclick="dashNav('nodes',document.querySelectorAll('.dnav-item')[1])" style="width:100%;text-align:left;">⬡ Manage Nodes</button>
+              <button class="btn-ghost" onclick="dashNav('setup',document.querySelectorAll('.dnav-item')[4])" style="width:100%;text-align:left;">⌥ CLI Setup Guide</button>
+            </div>
+
+            <div style="padding:0 14px 14px;">
+              <div class="callout pk" style="margin:0;">
+                <strong>Share your relay URL</strong> with anyone you want on your mesh:<br>
+                <code style="font-family:var(--mono);font-size:11px;color:var(--violet);display:block;margin-top:6px;">relay.leerie.syncmesh.app</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent nodes -->
+        <div class="panel" style="margin-top:0;">
+          <div class="panel-head">
+            <div class="panel-title">Recent Nodes</div>
+            <button class="btn-pk" style="font-size:9px;padding:4px 10px;" onclick="dashNav('nodes',document.querySelectorAll('.dnav-item')[1])">All Nodes →</button>
+          </div>
+          <table class="d-table">
+            <thead><tr><th>Node</th><th>Status</th><th>Type</th><th>Last Seen</th><th>Joined via</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="cell-name">leerie-mbp</div><div class="cell-sub">owner node</div></td>
+                <td><span class="badge badge-on"><span class="badge-dot"></span>online</span></td>
+                <td><span class="badge badge-pk">Owner</span></td>
+                <td class="cell-dim">just now</td>
+                <td class="cell-dim">direct config</td>
+              </tr>
+              <tr>
+                <td><div class="cell-name">jordan-mbp</div><div class="cell-sub">f9c2a871...</div></td>
+                <td><span class="badge badge-on"><span class="badge-dot"></span>online</span></td>
+                <td><span class="badge badge-vt">Client</span></td>
+                <td class="cell-dim">3m ago</td>
+                <td class="cell-dim">SM-RELAY-F9C2</td>
+              </tr>
+              <tr>
+                <td><div class="cell-name">maya-desktop</div><div class="cell-sub">a1c4f890...</div></td>
+                <td><span class="badge badge-off">offline</span></td>
+                <td><span class="badge badge-vt">Client</span></td>
+                <td class="cell-dim">2h ago</td>
+                <td class="cell-dim">SM-RELAY-A8B2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NODES -->
+      <div class="dash-page" id="dp-nodes">
+        <div class="dp-header">
+          <div><div class="dp-eyebrow">Network</div><div class="dp-title">Nodes</div></div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--muted);">12 registered · 8 online</div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">All Registered Nodes</div>
+            <button class="btn-solid-pk" onclick="openInviteModal()">+ Invite Node</button>
+          </div>
+          <table class="d-table">
+            <thead><tr><th>Node</th><th>Status</th><th>Type</th><th>IP</th><th>Last Seen</th><th>Joined via</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div class="cell-name">leerie-mbp</div><div class="cell-sub">a4f2c9d1-...</div></td>
+                <td><span class="badge badge-on"><span class="badge-dot"></span>online</span></td>
+                <td><span class="badge badge-pk">Owner</span></td>
+                <td class="cell-mono">192.168.1.42</td>
+                <td class="cell-dim">just now</td>
+                <td class="cell-dim">—</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><div class="cell-name">leerie-desktop</div><div class="cell-sub">b7c1a4f2-...</div></td>
+                <td><span class="badge badge-on"><span class="badge-dot"></span>online</span></td>
+                <td><span class="badge badge-pk">Owner</span></td>
+                <td class="cell-mono">192.168.1.55</td>
+                <td class="cell-dim">1m ago</td>
+                <td class="cell-dim">—</td>
+                <td></td>
+              </tr>
+              <tr>
+                <td><div class="cell-name">jordan-mbp</div><div class="cell-sub">f9c2a871-...</div></td>
+                <td><span class="badge badge-on"><span class="badge-dot"></span>online</span></td>
+                <td><span class="badge badge-vt">Client</span></td>
+                <td class="cell-mono">89.44.21.7</td>
+                <td class="cell-dim">3m ago</td>
+                <td class="cell-dim">SM-RELAY-F9C2</td>
+                <td><div class="row-actions"><button class="row-btn rb-red" onclick="showToast('Node removed from relay')">Remove</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="cell-name">maya-desktop</div><div class="cell-sub">a1c4f890-...</div></td>
+                <td><span class="badge badge-off">offline</span></td>
+                <td><span class="badge badge-vt">Client</span></td>
+                <td class="cell-mono">203.0.113.4</td>
+                <td class="cell-dim">2h ago</td>
+                <td class="cell-dim">SM-RELAY-A8B2</td>
+                <td><div class="row-actions"><button class="row-btn rb-red" onclick="showToast('Node removed')">Remove</button></div></td>
+              </tr>
+              <tr>
+                <td><div class="cell-name">studio-server</div><div class="cell-sub">cc77d2f1-...</div></td>
+                <td><span class="badge badge-on"><span class="badge-dot"></span>online</span></td>
+                <td><span class="badge badge-gold">Team</span></td>
+                <td class="cell-mono">10.0.0.10</td>
+                <td class="cell-dim">8m ago</td>
+                <td class="cell-dim">SM-RELAY-F9C2</td>
+                <td><div class="row-actions"><button class="row-btn rb-red" onclick="showToast('Node removed')">Remove</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INVITES -->
+      <div class="dash-page" id="dp-invites">
+        <div class="dp-header">
+          <div><div class="dp-eyebrow">Access</div><div class="dp-title">Invites</div></div>
+          <button class="btn-solid-pk" onclick="openInviteModal()">+ Generate Invite</button>
+        </div>
+
+        <div class="callout" style="margin-bottom:3px;">
+          <strong>How invites work:</strong> Generate a code, share it anywhere — Discord, iMessage, email. The recipient runs <code style="font-family:var(--mono);font-size:10px;color:var(--violet)">syncmesh relay join &lt;code&gt;</code> and their node registers on your private relay. You approve them once from the Nodes page. Codes expire after 48 hours or after the max-use limit.
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Active Invite Codes</div></div>
+
+          <div style="display:flex;flex-direction:column;gap:0;">
+
+            <div style="padding:16px;border-bottom:1px solid var(--border);">
+              <div class="invite-block">
+                <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Invite #1 — for jordan</div>
+                <div class="invite-code-display">
+                  <span><span class="code-prefix">SM-RELAY-</span>F9C2-A871</span>
+                  <div style="display:flex;gap:6px;">
+                    <button class="row-btn rb-pk" onclick="copyInvite('SM-RELAY-F9C2-A871')">Copy</button>
+                    <button class="row-btn rb-dim" onclick="showToast('Invite revoked')">Revoke</button>
+                  </div>
+                </div>
+                <div style="display:flex;gap:20px;font-family:var(--mono);font-size:9px;color:var(--dim);">
+                  <span>Uses: <span style="color:var(--muted)">1 / 3</span></span>
+                  <span>Expires: <span style="color:var(--muted)">23h 14m</span></span>
+                  <span>Node: <span style="color:var(--violet)">jordan-mbp ✓ joined</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding:16px;border-bottom:1px solid var(--border);">
+              <div class="invite-block">
+                <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Invite #2 — team access</div>
+                <div class="invite-code-display">
+                  <span><span class="code-prefix">SM-RELAY-</span>A8B2-CC71</span>
+                  <div style="display:flex;gap:6px;">
+                    <button class="row-btn rb-pk" onclick="copyInvite('SM-RELAY-A8B2-CC71')">Copy</button>
+                    <button class="row-btn rb-dim" onclick="showToast('Invite revoked')">Revoke</button>
+                  </div>
+                </div>
+                <div style="display:flex;gap:20px;font-family:var(--mono);font-size:9px;color:var(--dim);">
+                  <span>Uses: <span style="color:var(--muted)">2 / 5</span></span>
+                  <span>Expires: <span style="color:var(--gold)">47m</span></span>
+                  <span>Nodes: <span style="color:var(--violet)">maya-desktop, studio-server</span></span>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding:16px;">
+              <div class="invite-block" style="opacity:0.5;">
+                <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;">Invite #3 — pending use</div>
+                <div class="invite-code-display">
+                  <span><span class="code-prefix">SM-RELAY-</span>D3E9-0F44</span>
+                  <div style="display:flex;gap:6px;">
+                    <button class="row-btn rb-pk" onclick="copyInvite('SM-RELAY-D3E9-0F44')">Copy</button>
+                    <button class="row-btn rb-dim" onclick="showToast('Invite revoked')">Revoke</button>
+                  </div>
+                </div>
+                <div style="display:flex;gap:20px;font-family:var(--mono);font-size:9px;color:var(--dim);">
+                  <span>Uses: <span style="color:var(--muted)">0 / 1</span></span>
+                  <span>Expires: <span style="color:var(--muted)">38h</span></span>
+                  <span style="color:var(--dim)">awaiting use</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="dash-page" id="dp-settings">
+        <div class="dp-header">
+          <div><div class="dp-eyebrow">Config</div><div class="dp-title">Relay Settings</div></div>
+          <button class="btn-solid-pk" onclick="showToast('Settings saved')">Save Changes</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Relay Identity</div></div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Relay URL</div><div class="setting-desc">Your private relay address</div></div>
+              <input class="setting-val" type="text" value="relay.leerie.syncmesh.app" readonly style="color:var(--violet);">
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Custom Domain</div><div class="setting-desc">Upgrade to Studio plan for custom domains</div></div>
+              <input class="setting-val" type="text" placeholder="relay.yourdomain.com" style="color:var(--dim);" disabled>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Relay Name</div><div class="setting-desc">Shown to joining nodes in their trust request</div></div>
+              <input class="setting-val" type="text" value="Leerie's Relay">
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Node TTL & Heartbeat</div></div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Node TTL</div><div class="setting-desc">Seconds before offline node expires from registry</div></div>
+              <input class="setting-val" type="text" value="300" style="min-width:80px;max-width:90px;">
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Expected Heartbeat</div><div class="setting-desc">How often nodes should register (seconds)</div></div>
+              <input class="setting-val" type="text" value="120" style="min-width:80px;max-width:90px;">
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Require Approval</div><div class="setting-desc">New nodes wait for owner approval before appearing</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Access Control</div></div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Invite-Only Mode</div><div class="setting-desc">Only nodes with valid invite codes can register</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Default Invite Uses</div><div class="setting-desc">How many nodes per generated invite code</div></div>
+              <input class="setting-val" type="text" value="1" style="min-width:80px;max-width:90px;">
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Default Invite TTL</div><div class="setting-desc">Hours before unused invite expires</div></div>
+              <input class="setting-val" type="text" value="48" style="min-width:80px;max-width:90px;">
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Notifications</div></div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">New Node Alert</div><div class="setting-desc">Notify when a new node joins via invite</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Capacity Warning</div><div class="setting-desc">Alert when above 80% node capacity</div></div>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-label"><div class="setting-name">Webhook URL</div><div class="setting-desc">POST events to your server (Studio plan)</div></div>
+              <input class="setting-val" type="text" placeholder="https://..." disabled style="color:var(--dim);">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLI SETUP -->
+      <div class="dash-page" id="dp-setup">
+        <div class="dp-header">
+          <div><div class="dp-eyebrow">Reference</div><div class="dp-title">CLI Setup</div></div>
+        </div>
+
+        <div class="callout pk" style="margin-bottom:3px;">
+          <strong>Your relay URL:</strong> <code style="font-family:var(--mono);font-size:11px;color:var(--violet);">relay.leerie.syncmesh.app</code>
+          — copy the commands below and run them on each machine you want on your relay.
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:3px;">
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Step 1 — Your Own Machines</div><span style="font-family:var(--mono);font-size:9px;color:var(--muted)">run on each device you own</span></div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+              <div style="background:var(--bg0);border:1px solid var(--dim);padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:2;">
+                <div><span style="color:var(--dim)"># Point this node at your private relay</span></div>
+                <div><span style="color:var(--pink)">syncmesh</span> config set relay <span style="color:var(--violet)">https://relay.leerie.syncmesh.app</span></div>
+                <div style="margin-top:4px;"><span style="color:var(--dim)"># Restart daemon to re-register</span></div>
+                <div><span style="color:var(--pink)">syncmesh</span> stop && <span style="color:var(--pink)">syncmesh</span> start</div>
+              </div>
+              <button class="btn-ghost" style="align-self:flex-start;" onclick="showToast('Commands copied')">Copy Commands</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Step 2 — Invite a Client</div><span style="font-family:var(--mono);font-size:9px;color:var(--muted)">what they run after receiving your invite code</span></div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+              <div style="background:var(--bg0);border:1px solid var(--dim);padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:2;">
+                <div><span style="color:var(--dim)"># They paste the invite code you sent them</span></div>
+                <div><span style="color:var(--pink)">syncmesh</span> relay join <span style="color:var(--violet)">SM-RELAY-F9C2-A871</span></div>
+                <div style="margin-top:4px;"><span style="color:var(--dim)"># That's it — their node registers on your relay</span></div>
+                <div><span style="color:var(--dim)"># You'll see a trust request in your Nodes page</span></div>
+              </div>
+              <button class="btn-ghost" style="align-self:flex-start;" onclick="showToast('Command copied')">Copy Command</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div class="panel-title">Step 3 — Approve & Collab</div><span style="font-family:var(--mono);font-size:9px;color:var(--muted)">back on your machine</span></div>
+            <div style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+              <div style="background:var(--bg0);border:1px solid var(--dim);padding:14px 16px;font-family:var(--mono);font-size:12px;line-height:2;">
+                <div><span style="color:var(--dim)"># Approve the new node (by name or ID)</span></div>
+                <div><span style="color:var(--pink)">syncmesh</span> trust <span style="color:var(--violet)">jordan-mbp</span></div>
+                <div style="margin-top:4px;"><span style="color:var(--dim)"># Create a shared folder — both of you can edit</span></div>
+                <div><span style="color:var(--pink)">syncmesh</span> space create <span style="color:var(--violet)">collab-work</span> --invite <span style="color:var(--off)">jordan-mbp</span></div>
+                <div style="margin-top:4px;"><span style="color:var(--dim)"># Folder lives at ~/syncs/ext/collab-work/ on both machines</span></div>
+              </div>
+              <button class="btn-ghost" style="align-self:flex-start;" onclick="showToast('Commands copied')">Copy Commands</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Invite modal trigger area (inline) -->
+  <div id="invite-modal" style="display:none;position:fixed;inset:0;background:rgba(11,7,19,0.85);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+    <div style="background:var(--bg1);border:1px solid rgba(176,96,255,0.3);width:440px;overflow:hidden;position:relative;animation:fadeUp 0.2s ease;">
+      <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--violet),transparent);opacity:0.5;"></div>
+      <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+        <div style="font-family:var(--cond);font-size:15px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--white);">Generate Invite Code</div>
+        <button onclick="closeInviteModal()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;">✕</button>
+      </div>
+      <div style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Label (optional)</div>
+          <input class="field-input" type="text" placeholder="e.g. for jordan, team-june" id="invite-label">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Max Uses</div>
+            <input class="field-input" type="number" value="1" min="1" max="100" id="invite-uses">
+          </div>
+          <div>
+            <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Expires (hours)</div>
+            <input class="field-input" type="number" value="48" min="1" max="720" id="invite-ttl">
+          </div>
+        </div>
+        <div id="generated-code" style="display:none;">
+          <div style="font-family:var(--mono);font-size:8px;letter-spacing:0.2em;text-transform:uppercase;color:var(--green);margin-bottom:8px;">Generated ✓</div>
+          <div style="background:var(--bg0);border:1px solid rgba(80,255,144,0.25);padding:14px 16px;font-family:var(--mono);font-size:18px;color:var(--white);letter-spacing:0.08em;display:flex;justify-content:space-between;align-items:center;">
+            <span><span style="color:var(--violet)">SM-RELAY-</span>E7F3-2A10</span>
+            <button class="row-btn rb-pk" onclick="copyInvite('SM-RELAY-E7F3-2A10')">Copy</button>
+          </div>
+          <div style="margin-top:8px;font-family:var(--mono);font-size:9px;color:var(--dim);">Share this in Discord, iMessage, Slack — anywhere. They run: <span style="color:var(--violet)">syncmesh relay join SM-RELAY-E7F3-2A10</span></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-solid-pk" onclick="generateInvite()" id="gen-btn">Generate →</button>
+          <button class="btn-ghost" onclick="closeInviteModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end dashboard view -->
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-msg">Done</span>
+</div>
+
+<script>
+  // View switching
+  function switchView(id) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'))
+    document.getElementById('view-' + id).classList.add('active')
+    window.scrollTo(0, 0)
+  }
+
+  // Scroll to section
+  function scrollTo(id) {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  // Dashboard nav
+  function dashNav(page, btn) {
+    document.querySelectorAll('.dash-page').forEach(p => p.classList.remove('active'))
+    document.querySelectorAll('.dnav-item').forEach(n => n.classList.remove('active'))
+    document.getElementById('dp-' + page).classList.add('active')
+    btn.classList.add('active')
+  }
+
+  // Purchase
+  function purchase(plan) {
+    showToast('Redirecting to checkout — ' + plan)
+    setTimeout(() => switchView('dashboard'), 900)
+  }
+
+  // Usage bars
+  function buildBars() {
+    const el = document.getElementById('usage-bars')
+    if (!el) return
+    const hours = 24
+    el.innerHTML = Array.from({ length: hours }, (_, i) => {
+      const h = Math.floor(Math.random() * 56) + 4
+      const isNow = i === hours - 1
+      return `<div class="usage-bar" style="height:${h}px;${isNow ? 'opacity:1;box-shadow:0 0 6px rgba(255,0,128,0.5);' : ''}"></div>`
+    }).join('')
+  }
+
+  buildBars()
+
+  // Invite modal
+  function openInviteModal() {
+    const m = document.getElementById('invite-modal')
+    m.style.display = 'flex'
+    document.getElementById('generated-code').style.display = 'none'
+    document.getElementById('gen-btn').textContent = 'Generate →'
+    document.getElementById('gen-btn').disabled = false
+  }
+
+  function closeInviteModal() {
+    document.getElementById('invite-modal').style.display = 'none'
+  }
+
+  function generateInvite() {
+    const btn = document.getElementById('gen-btn')
+    btn.textContent = 'Generating...'
+    btn.disabled = true
+    setTimeout(() => {
+      document.getElementById('generated-code').style.display = 'block'
+      btn.textContent = 'Regenerate'
+      btn.disabled = false
+      showToast('Invite code generated')
+    }, 900)
+  }
+
+  function copyInvite(code) {
+    navigator.clipboard.writeText(code).catch(() => {})
+    showToast('Invite code copied — share it anywhere')
+  }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast')
+    document.getElementById('toast-msg').textContent = msg
+    t.classList.add('show')
+    clearTimeout(window._tt)
+    window._tt = setTimeout(() => t.classList.remove('show'), 2600)
+  }
+
+  // Close modal on backdrop click
+  document.getElementById('invite-modal').addEventListener('click', e => {
+    if (e.target === document.getElementById('invite-modal')) closeInviteModal()
+  })
+</script>
+</body>
+</html>
